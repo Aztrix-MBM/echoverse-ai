@@ -1,0 +1,23 @@
+import asyncio
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+from app.main import app
+import httpx
+
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/health")
+        print(f"Status: {response.status_code}")
+        print(f"Response: {response.json()}")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "provider": "ollama"}
+        print("Health check PASSED!")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
