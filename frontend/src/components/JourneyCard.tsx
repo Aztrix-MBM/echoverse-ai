@@ -78,3 +78,4 @@ export function JourneyCard({
     </motion.div>
   );
 }
+

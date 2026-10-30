@@ -10,10 +10,12 @@ import {
   Bookmark,
   Check,
   ArrowRight,
+  Share2,
+  Orbit,
+  Download,
 } from "lucide-react";
 import { Background } from "@/components/Background";
-import { EchoCard } from "@/components/EchoCard";
-import { PrimaryButton } from "@/components/PrimaryButton";
+import { Navbar } from "@/components/Navbar";
 
 export default function EchoPage() {
   const [saved, setSaved] = useState(false);
@@ -25,120 +27,159 @@ export default function EchoPage() {
 
   return (
     <Background>
-      <div className="relative flex min-h-[100dvh] flex-col justify-between p-4 sm:p-6 md:p-10 pt-16">
-        {/* Top Floating Header */}
-        <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
+      <Navbar />
+
+      <main className="relative mx-auto flex w-full max-w-5xl flex-col items-center justify-center pt-28 pb-16 px-4">
+        {/* Top Header */}
+        <div className="w-full flex items-center justify-between pb-6">
           <Link
             href="/chat"
-            className="rounded-full clay-pill px-4 py-2 text-xs font-medium text-[#1e1927] shadow-sm hover:bg-white transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all"
           >
-            ← Back to Chat
+            ← Return to Conversation
           </Link>
 
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 rounded-full clay-pill px-4 py-2 text-xs font-medium text-[#1e1927] shadow-sm hover:bg-white transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-all"
           >
             {saved ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="text-emerald-700 font-semibold">Saved to Notes</span>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="text-emerald-400 font-semibold">Saved to Profile</span>
               </>
             ) : (
               <>
-                <Bookmark className="h-3.5 w-3.5 text-[#5a5268]" />
-                <span>Save to Note</span>
+                <Bookmark className="h-3.5 w-3.5 text-purple-400" />
+                <span>Save Echo Artifact</span>
               </>
             )}
           </button>
-        </header>
+        </div>
 
-        {/* Main Content (Screen 6 Exact Match) */}
-        <main className="mx-auto my-auto flex w-full max-w-5xl flex-col items-center py-6 text-center">
-          {/* Glowing Atmospheric Orb Floating Top Left */}
-          <div className="relative mb-3 flex items-center justify-center">
-            <div
-              className="h-14 w-14 rounded-full bg-gradient-to-tr from-[#745df0] via-[#cbb9f9] to-[#ffffff] shadow-[0_0_40px_rgba(116,93,240,0.45)] animate-gentle-pulse"
-              style={{
-                boxShadow:
-                  "0 0 45px rgba(116, 93, 240, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.95)",
-              }}
-            />
+        {/* Central Luminous Singularity Orb */}
+        <div className="relative my-2 flex items-center justify-center">
+          <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-500 to-cyan-400 p-[1.5px] shadow-[0_0_50px_rgba(139,92,246,0.6)] animate-pulse">
+            <div className="h-full w-full rounded-full bg-[#080710] flex items-center justify-center">
+              <Sparkles className="h-7 w-7 text-purple-300" />
+            </div>
           </div>
+        </div>
 
+        {/* Title & Archetype Pill */}
+        <div className="text-center mt-4 max-w-2xl">
+          <span className="inline-block rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1 text-xs font-semibold text-purple-300 mb-3">
+            Persona Synthesis Complete · The Cautious Visionary
+          </span>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-tight">
+            Your Echo Reflection
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-slate-400">
+            A distillation of what your counterfactual journey uncovered about your fears, ambitions, and present crossroads.
+          </p>
+        </div>
+
+        {/* 3 Insight Cards Grid */}
+        <div className="mt-10 grid w-full grid-cols-1 gap-6 md:grid-cols-3 text-left">
+          {/* Card 1 */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-            className="flex flex-col items-center max-w-2xl"
+            transition={{ delay: 0.1 }}
+            className="glass-panel glass-panel-hover rounded-[32px] p-6 border border-white/10"
           >
-            <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-tight text-[#1e1927]">
-              Your Echo
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm font-medium text-[#5a5268]">
-              Here&apos;s what this conversation revealed about you.
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-sm">
+                <Compass className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-base font-bold text-white">
+                What You Explored
+              </h3>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-slate-300">
+              You wanted to understand what your life would look like if you prioritized artistic freedom and independent agency over conventional corporate stability.
             </p>
           </motion.div>
 
-          {/* 3 Insight Cards (Exact Screen 6 Mockup Grid) */}
-          <div className="mt-8 grid w-full grid-cols-1 gap-5 md:grid-cols-3 text-left">
-            <EchoCard
-              title="What You Explored"
-              description="You wanted to understand what your future could look like if you continue on your current path."
-              icon={<Compass className="h-4 w-4 text-[#e88656]" />}
-              iconBg="bg-[#fdede4]"
-              delay={0.1}
-            />
-
-            <EchoCard
-              title="Key Insights"
-              description="You value freedom, meaningful work and personal growth. You're willing to put in the effort for a better future."
-              icon={<KeyRound className="h-4 w-4 text-[#745df0]" />}
-              iconBg="bg-[#eeeafc]"
-              delay={0.2}
-            />
-
-            <EchoCard
-              title="What This Says About You"
-              description="You're someone who thinks deeply about choices and wants clarity before taking big steps."
-              icon={<Sparkles className="h-4 w-4 text-[#38b6db]" />}
-              iconBg="bg-[#e4f6fc]"
-              delay={0.3}
-            />
-          </div>
-
-          {/* Central Emotional Quote Callout Card (Exact Mockup Match) */}
+          {/* Card 2 */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="mt-6 w-full rounded-[32px] border border-white/90 bg-white/75 p-6 md:p-8 shadow-xl backdrop-blur-md text-center"
-            style={{
-              boxShadow:
-                "0 20px 40px -10px rgba(112, 89, 140, 0.12), inset 0 2px 3px rgba(255, 255, 255, 0.95)",
-            }}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="glass-panel glass-panel-hover rounded-[32px] p-6 border border-purple-500/30 shadow-[0_0_25px_rgba(139,92,246,0.15)]"
           >
-            <p className="font-display italic text-sm sm:text-base leading-relaxed text-[#2d253a] max-w-2xl mx-auto">
-              &ldquo;You weren&apos;t just asking about your future. You were asking whether the person you&apos;re becoming is worth the effort. And the answer is — yes.&rdquo;
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-500/15 text-purple-300 border border-purple-500/30 shadow-sm">
+                <KeyRound className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-base font-bold text-white">
+                Key Revelations
+              </h3>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-slate-300">
+              The conversation proved you don&apos;t fear hard work or financial uncertainty—you fear spending decades building something that doesn&apos;t carry your personal fingerprint.
             </p>
           </motion.div>
 
-          {/* Bottom Action Buttons (Exact Mockup Match) */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <PrimaryButton onClick={handleSave} icon={false}>
-              Save Echo
-            </PrimaryButton>
+          {/* Card 3 */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="glass-panel glass-panel-hover rounded-[32px] p-6 border border-white/10"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-sm">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-base font-bold text-white">
+                What This Reveals
+              </h3>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-slate-300">
+              You are someone who needs psychological safety before launching, but once the runway is set, your capacity for reinvention is virtually limitless.
+            </p>
+          </motion.div>
+        </div>
 
-            <Link
-              href="/choose"
-              className="min-h-[46px] rounded-full border border-white/90 bg-white/90 px-8 py-3 text-xs font-semibold text-[#1e1927] shadow-sm hover:bg-white transition-all hover:scale-105 active:scale-95"
-            >
-              Start a New Journey
-            </Link>
+        {/* Central Core Emotional Quote Card */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.4 }}
+          className="mt-8 w-full rounded-[36px] border border-white/15 bg-gradient-to-r from-purple-900/30 via-indigo-900/20 to-purple-900/30 p-8 sm:p-10 shadow-2xl backdrop-blur-xl text-center relative overflow-hidden"
+        >
+          <div className="relative z-10 max-w-2xl mx-auto">
+            <span className="text-[10px] uppercase font-bold tracking-widest text-purple-400">
+              The Core Truth
+            </span>
+            <p className="font-display italic text-lg sm:text-xl leading-relaxed text-white mt-3">
+              &ldquo;You weren&apos;t just asking whether the alternate path was happier. You were asking whether the person you are becoming today is worth the courage it requires. And the answer is — yes.&rdquo;
+            </p>
           </div>
-        </main>
-      </div>
+        </motion.div>
+
+        {/* Action Buttons */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={handleSave}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-8 py-3.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(139,92,246,0.5)] hover:brightness-110 transition-all hover:scale-105 active:scale-95"
+          >
+            <Bookmark className="h-4 w-4" />
+            <span>Save Reflection Artifact</span>
+          </button>
+
+          <Link
+            href="/choose"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all hover:scale-105 active:scale-95"
+          >
+            <span>Explore Another Dimension</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </main>
     </Background>
   );
 }

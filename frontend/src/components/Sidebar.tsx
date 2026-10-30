@@ -160,3 +160,4 @@ export function Sidebar({ activeId = "future-2032", onSelectJourney, onDeleteDat
     </aside>
   );
 }
+

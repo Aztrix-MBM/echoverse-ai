@@ -1,48 +1,80 @@
 "use client";
 
 import { ReactNode } from "react";
-import { FloatingShapes } from "./FloatingShapes";
+import { motion } from "framer-motion";
 
 interface BackgroundProps {
   children: ReactNode;
-  showFloatingShapes?: boolean;
 }
 
-export function Background({ children, showFloatingShapes = true }: BackgroundProps) {
+export function Background({ children }: BackgroundProps) {
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#fceee9] text-[#1e1927] selection:bg-[#745df0]/20 selection:text-[#1e1927]">
-      {/* Soft Multi-Layered Pastel Gradient Backdrop */}
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#07060c] text-slate-100 selection:bg-purple-600/30 selection:text-white">
+      {/* Living Celestial Canvas */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        {/* Warm Sunrise Peach Orb (Top Left) */}
+        {/* Core Violet Nebula (Center Top) */}
         <div
-          className="absolute -top-[15%] -left-[10%] h-[640px] w-[640px] rounded-full bg-gradient-to-br from-[#fedac2] via-[#f7c5a8] to-transparent opacity-75 blur-[100px] animate-ambient-float"
+          className="absolute -top-[20%] left-1/2 -translate-x-1/2 h-[750px] w-[950px] rounded-full bg-gradient-to-b from-purple-600/25 via-indigo-600/15 to-transparent blur-[130px] animate-nebula"
         />
 
-        {/* Soft Lavender Twilight Glow (Top Right) */}
+        {/* Amber Sunset Glow (Left Memory Rift) */}
         <div
-          className="absolute top-[10%] right-[-10%] h-[700px] w-[700px] rounded-full bg-gradient-to-bl from-[#dfd0f8] via-[#e8dcfa] to-transparent opacity-70 blur-[110px] animate-ambient-float"
-          style={{ animationDelay: "-3s" }}
+          className="absolute top-[35%] -left-[15%] h-[600px] w-[600px] rounded-full bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-transparent blur-[120px] animate-nebula"
+          style={{ animationDelay: "-4s" }}
         />
 
-        {/* Morning Sky Cyan Glow (Bottom Left) */}
+        {/* Cyan Future Starlight (Right Horizon) */}
         <div
-          className="absolute -bottom-[15%] left-[10%] h-[600px] w-[600px] rounded-full bg-gradient-to-tr from-[#cfe6fa] via-[#e4f1fe] to-transparent opacity-65 blur-[100px] animate-ambient-float"
-          style={{ animationDelay: "-6s" }}
+          className="absolute top-[45%] -right-[15%] h-[650px] w-[650px] rounded-full bg-gradient-to-l from-cyan-500/18 via-teal-500/10 to-transparent blur-[120px] animate-nebula"
+          style={{ animationDelay: "-8s" }}
         />
 
-        {/* Delicate Center Flare */}
+        {/* Cosmic Grid Floor Lines (Subtle Perspective Grid) */}
         <div
-          className="absolute top-[40%] left-[30%] h-[450px] w-[450px] rounded-full bg-[#fae3d9] opacity-45 blur-[90px]"
+          className="absolute inset-0 opacity-[0.025]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.4) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
         />
 
-        {/* Optional Organic Floating Spheres / Beads */}
-        {showFloatingShapes && <FloatingShapes />}
+        {/* Dynamic Twinkling Stars */}
+        <div className="absolute inset-0">
+          {[
+            { top: "12%", left: "18%", size: 2, delay: 0 },
+            { top: "28%", left: "74%", size: 3, delay: 1.5 },
+            { top: "45%", left: "32%", size: 2, delay: 3 },
+            { top: "62%", left: "85%", size: 2, delay: 0.8 },
+            { top: "78%", left: "15%", size: 3, delay: 2.2 },
+            { top: "85%", left: "55%", size: 1.5, delay: 4 },
+            { top: "18%", left: "90%", size: 2.5, delay: 1.2 },
+          ].map((star, idx) => (
+            <motion.div
+              key={idx}
+              animate={{ opacity: [0.2, 1, 0.2], scale: [0.8, 1.2, 0.8] }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                delay: star.delay,
+                ease: "easeInOut",
+              }}
+              className="absolute rounded-full bg-white shadow-[0_0_8px_#ffffff]"
+              style={{
+                top: star.top,
+                left: star.left,
+                width: `${star.size}px`,
+                height: `${star.size}px`,
+              }}
+            />
+          ))}
+        </div>
       </div>
 
-      {/* Main Foreground Content */}
+      {/* Main Content Area */}
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         {children}
       </div>

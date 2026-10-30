@@ -1,87 +1,156 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft, Hourglass, Orbit, Compass } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Hourglass,
+  Orbit,
+  Compass,
+  Sparkles,
+  Layers,
+  Zap,
+} from "lucide-react";
 import { Background } from "@/components/Background";
-import { DimensionCard } from "@/components/DimensionCard";
+import { Navbar } from "@/components/Navbar";
 
 export default function ChooseDimensionPage() {
+  const router = useRouter();
+
+  const dimensions = [
+    {
+      id: "past",
+      title: "Past",
+      badge: "Memory Echoes",
+      description: "Revisit your journey, re-examine past forks in the road, and understand how far you've come.",
+      icon: <Hourglass className="h-6 w-6 text-amber-400" />,
+      themeColor: "#f59e0b",
+      glowBorder: "hover:border-amber-500/50 hover:shadow-[0_0_35px_rgba(245,158,11,0.3)]",
+      badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+      btnClass: "bg-amber-500 text-black hover:bg-amber-400",
+      tags: ["Early Decisions", "First Pivots", "Lessons Learned"],
+      href: "/setup?dimension=past",
+    },
+    {
+      id: "parallel",
+      title: "Parallel",
+      badge: "Primary Trajectory · MVP",
+      description: "Explore the reality where you chose the other direction. Speak with the you who lived that alternative life.",
+      icon: <Orbit className="h-6 w-6 text-purple-400" />,
+      themeColor: "#8b5cf6",
+      glowBorder: "hover:border-purple-500/60 hover:shadow-[0_0_45px_rgba(139,92,246,0.4)] border-purple-500/40 shadow-[0_0_25px_rgba(139,92,246,0.2)] md:-translate-y-3",
+      badgeColor: "bg-purple-500/15 text-purple-300 border-purple-500/40",
+      btnClass: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:brightness-110",
+      tags: ["Alternate Careers", "Unlived Passions", "Pivotal Choices"],
+      href: "/setup?dimension=parallel",
+      isHero: true,
+    },
+    {
+      id: "future",
+      title: "Future",
+      badge: "Horizon Projection",
+      description: "Meet a prospective version of you from a decade ahead. Gain grounding perspectives on where your current choices lead.",
+      icon: <Compass className="h-6 w-6 text-cyan-400" />,
+      themeColor: "#06b6d4",
+      glowBorder: "hover:border-cyan-500/50 hover:shadow-[0_0_35px_rgba(6,182,212,0.3)]",
+      badgeColor: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
+      btnClass: "bg-cyan-500 text-black hover:bg-cyan-400",
+      tags: ["Long-term Vision", "Compounding Gains", "Foresight Advice"],
+      href: "/setup?dimension=future",
+    },
+  ];
+
   return (
     <Background>
-      <div className="relative flex min-h-[100dvh] flex-col justify-between p-4 md:p-8 lg:p-10 pt-16">
-        {/* Top Navbar */}
-        <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
+      <Navbar />
+
+      <main className="relative mx-auto flex w-full max-w-6xl flex-col items-center justify-center pt-28 pb-16 px-4">
+        {/* Top Header */}
+        <div className="w-full max-w-4xl text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full clay-pill px-4 py-2 text-xs font-medium text-[#1e1927] shadow-sm hover:bg-white transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all mb-6"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>Back to Gateway</span>
           </Link>
-          <span className="font-display italic text-xs text-[#5a5268]">
-            EchoVerse Dimension Selection
-          </span>
-        </header>
 
-        {/* Central Content */}
-        <main className="mx-auto my-auto flex w-full max-w-5xl flex-col items-center py-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-            className="w-full"
-          >
-            <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-tight text-[#1e1927]">
-              Choose Your Dimension
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm font-medium text-[#5a5268]">
-              Which version of you would you like to meet?
-            </p>
-
-            {/* Three Major Dimension Cards (Exact Mockup Match) */}
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 items-center">
-              {/* 1. Past */}
-              <DimensionCard
-                id="past"
-                title="Past"
-                description="Revisit your journey and see how far you've come."
-                icon={<Hourglass className="h-5 w-5 text-[#e88656]" />}
-                iconBg="bg-[#fdede4]"
-                href="/setup?dimension=past"
-              />
-
-              {/* 2. Parallel (Elevated Hero Card) */}
-              <DimensionCard
-                id="parallel"
-                title="Parallel"
-                badge="MVP"
-                description="Explore another reality where life took a different path."
-                icon={<Orbit className="h-5 w-5 text-[#745df0]" />}
-                iconBg="bg-[#eeeafc]"
-                href="/setup?dimension=parallel"
-                isCenter={true}
-              />
-
-              {/* 3. Future */}
-              <DimensionCard
-                id="future"
-                title="Future"
-                description="Meet a possible future you and get new perspectives."
-                icon={<Compass className="h-5 w-5 text-[#38b6db]" />}
-                iconBg="bg-[#e4f6fc]"
-                href="/setup?dimension=future"
-              />
-            </div>
-          </motion.div>
-        </main>
-
-        <footer className="mx-auto w-full max-w-5xl text-center pt-2">
-          <p className="text-[11px] text-[#8c839c]">
-            Every choice creates a distinct trajectory. Select a dimension to begin.
+          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+            Choose Your Dimension
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+            Which version of yourself would you like to converse with today?
           </p>
-        </footer>
-      </div>
+        </div>
+
+        {/* 3 Dimensional Rift Cards */}
+        <div className="mt-12 grid w-full grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
+          {dimensions.map((dim, idx) => (
+            <motion.div
+              key={dim.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: idx * 0.15 }}
+              onClick={() => router.push(dim.href)}
+              className={`glass-panel group relative flex flex-col justify-between rounded-[36px] p-6 sm:p-8 cursor-pointer transition-all duration-300 ${dim.glowBorder}`}
+            >
+              <div>
+                {/* Top Badge & Icon */}
+                <div className="flex items-center justify-between">
+                  <span className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${dim.badgeColor}`}>
+                    {dim.badge}
+                  </span>
+
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 shadow-inner group-hover:scale-110 transition-transform">
+                    {dim.icon}
+                  </div>
+                </div>
+
+                {/* Title */}
+                <h3 className="font-display mt-6 text-2xl sm:text-3xl font-bold text-white group-hover:text-purple-300 transition-colors">
+                  {dim.title}
+                </h3>
+
+                {/* Description */}
+                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-400">
+                  {dim.description}
+                </p>
+
+                {/* Tags */}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {dim.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] text-slate-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom CTA Button */}
+              <div className="mt-8 pt-4 border-t border-white/10">
+                <div
+                  className={`flex w-full items-center justify-between rounded-full py-2.5 px-4 text-xs font-semibold shadow-md transition-all ${dim.btnClass}`}
+                >
+                  <span>Calibrate {dim.title} Reality</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Bottom Context Guidance */}
+        <div className="mt-14 max-w-lg text-center">
+          <p className="text-xs text-slate-500">
+            Each dimension is calibrated using grounded psychological traits and counterfactual branching. You can explore multiple realities at any time.
+          </p>
+        </div>
+      </main>
     </Background>
   );
 }
