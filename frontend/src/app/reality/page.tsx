@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -10,10 +11,8 @@ import {
   CheckCircle2,
   Loader2,
   RefreshCw,
-  Orbit,
-  Sparkles,
-  MapPin,
   Briefcase,
+  MapPin,
   AlertCircle,
 } from "lucide-react";
 import { MockupBackground } from "@/components/MockupBackground";
@@ -34,7 +33,7 @@ export default function RealityPage() {
     { num: 1, text: "Understanding your story" },
     { num: 2, text: "Mapping possible paths" },
     { num: 3, text: "Creating your other self" },
-    { num: 4, text: "Aligning memories & ready" },
+    { num: 4, text: "Aligning memories" },
   ];
 
   const createReality = async () => {
@@ -57,16 +56,15 @@ export default function RealityPage() {
     }
 
     try {
-      // Simulate real stage progression
       setTimeout(() => setProgressPercent(48), 500);
       setStage(2);
 
       const res = await api.createSession(payload);
 
-      setTimeout(() => setProgressPercent(74), 1000);
+      setTimeout(() => setProgressPercent(68), 1000);
       setStage(3);
 
-      await new Promise((r) => setTimeout(r, 700));
+      await new Promise((r) => setTimeout(r, 800));
       setProgressPercent(100);
       setSessionData(res);
       setStage(4);
@@ -89,7 +87,7 @@ export default function RealityPage() {
 
   return (
     <MockupBackground>
-      <div className="relative flex min-h-[100dvh] flex-col justify-between p-4 md:p-8 lg:p-10">
+      <div className="relative flex min-h-[100dvh] flex-col justify-between p-4 md:p-8 lg:p-10 pt-16">
         {/* Top Header */}
         <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
           <Link
@@ -100,7 +98,7 @@ export default function RealityPage() {
             <span>Edit Setup</span>
           </Link>
           <span className="font-display italic text-xs text-text-secondary">
-            EchoVerse Reality Engine
+            EchoVerse Reality Generation
           </span>
         </header>
 
@@ -115,7 +113,7 @@ export default function RealityPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
                 transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-                className="glass-card w-full rounded-[40px] p-8 md:p-14 shadow-card"
+                className="glass-card w-full rounded-[40px] p-8 md:p-12 shadow-card"
               >
                 {/* Title matching Mockup Screen 4 */}
                 <h1 className="font-display text-4xl font-normal text-text-primary md:text-5xl">
@@ -125,21 +123,23 @@ export default function RealityPage() {
                   Building a timeline based on your choices.
                 </p>
 
-                {/* 2-Column: Left Sculptural Glowing Orb Pod + Right Checklist */}
-                <div className="mt-12 grid grid-cols-1 items-center gap-8 md:grid-cols-2">
-                  {/* Left: Sculptural Pod with Glowing Sphere */}
+                {/* 2-Column: Left Authentic Sculptural Pod Artwork + Right Checklist */}
+                <div className="mt-10 grid grid-cols-1 items-center gap-8 md:grid-cols-2">
+                  {/* Left: Authentic Mockup Planetary Pod Art */}
                   <div className="relative flex items-center justify-center">
-                    <div className="relative flex h-56 w-56 items-center justify-center rounded-full border-4 border-white/80 bg-gradient-to-tr from-[#fedac2] via-[#f7d6e4] to-[#dfd0f8] shadow-2xl">
-                      {/* Inner cosmic sphere */}
-                      <div className="relative flex h-36 w-36 items-center justify-center rounded-full bg-gradient-to-tr from-[#7c62f2] via-[#9780f7] to-[#e4a478] shadow-inner animate-ambient">
-                        <Orbit className="h-16 w-16 text-white/90 animate-spin" style={{ animationDuration: "10s" }} />
-                      </div>
-                      <div className="absolute -bottom-2 h-6 w-36 rounded-full bg-black/10 blur-md" />
+                    <div className="relative h-64 w-64 overflow-hidden rounded-[36px] shadow-2xl border-2 border-white/80">
+                      <Image
+                        src="/assets/mockup/reality_pod_art_2x.png"
+                        alt="Reality Cosmic Pod"
+                        fill
+                        priority
+                        className="object-cover object-center"
+                      />
                     </div>
                   </div>
 
                   {/* Right: Stage Checklist (Exact Mockup Match) */}
-                  <div className="space-y-4 text-left">
+                  <div className="space-y-4 text-left pl-0 md:pl-4">
                     {stagesList.map((s) => {
                       const isDone = stage > s.num;
                       const isCurrent = stage === s.num;
@@ -177,10 +177,10 @@ export default function RealityPage() {
                   </div>
                 </div>
 
-                {/* Bottom Progress Bar with Percentage (Exact Mockup Match) */}
+                {/* Bottom Progress Bar with 68% (Exact Mockup Match) */}
                 <div className="mt-12 mx-auto max-w-lg">
                   <div className="flex items-center gap-4">
-                    <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/70 border border-white/80 p-0.5 shadow-inner">
+                    <div className="h-3.5 flex-1 overflow-hidden rounded-full bg-white/80 border border-white/90 p-0.5 shadow-inner">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-accent-past via-accent-parallel to-accent-future transition-all duration-500 ease-out"
                         style={{ width: `${progressPercent}%` }}

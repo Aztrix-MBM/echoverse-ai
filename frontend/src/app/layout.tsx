@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { PrototypeNav } from "@/components/PrototypeNav";
 
 export const metadata: Metadata = {
-  title: "EchoVerse AI — Every Choice Creates an Echo",
+  title: "EchoVerse — Every Choice Creates an Echo",
   description:
-    "EchoVerse lets you explore a parallel version of your life, reflect on one decision, and leave with a personal Echo.",
+    "Explore different versions of you. Revisit. Rethink. Redefine.",
 };
 
 export default function RootLayout({
@@ -14,7 +15,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-[100dvh] bg-bg text-text antialiased selection:bg-accent-parallel/30 selection:text-text">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-[100dvh] antialiased selection:bg-[#745df0]/20 selection:text-[#1e1927]">
+        <PrototypeNav />
         {children}
       </body>
     </html>

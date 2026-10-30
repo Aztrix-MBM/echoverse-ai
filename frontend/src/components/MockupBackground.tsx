@@ -44,3 +44,4 @@ export function MockupBackground({ children }: MockupBackgroundProps) {
     </div>
   );
 }
+

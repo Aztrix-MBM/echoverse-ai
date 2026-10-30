@@ -172,7 +172,7 @@ function ChatContent() {
 
   return (
     <MockupBackground>
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden p-3 md:p-6 lg:p-8">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden p-3 md:p-6 lg:p-8 pt-16">
         {/* Main Glass Card Shell (Screen 5 Mockup Layout) */}
         <div className="glass-card relative flex h-full w-full flex-row overflow-hidden rounded-[36px] shadow-card">
           {/* Left Sidebar: "Your Journeys" (Exact Mockup Match) */}
@@ -197,16 +197,16 @@ function ChatContent() {
                 <span>New Conversation</span>
               </Link>
 
-              {/* Recent Journeys List */}
+              {/* Recent Journeys List (Screen 5 Exact Match) */}
               <div className="mt-6 space-y-2">
                 {/* Active Reality Item */}
-                <div className="flex items-center gap-3 rounded-2xl bg-white/80 p-2.5 shadow-sm border border-white/70">
+                <div className="flex items-center gap-3 rounded-2xl bg-white/90 p-2.5 shadow-sm border border-white/80">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-parallel/20 text-accent-parallel">
                     <Orbit className="h-4 w-4" />
                   </div>
                   <div className="flex-1 overflow-hidden">
                     <p className="truncate text-xs font-semibold text-text-primary">
-                      Parallel You
+                      Future You - 2032
                     </p>
                     <span className="text-[10px] text-accent-parallel font-medium">
                       Active · Today
@@ -223,7 +223,7 @@ function ChatContent() {
                     <p className="truncate text-xs font-medium text-text-primary">
                       What if I chose Design?
                     </p>
-                    <span className="text-[10px] text-text-tertiary">Dec 8</span>
+                    <span className="text-[10px] text-text-tertiary">Dec 9</span>
                   </div>
                 </div>
 
@@ -233,16 +233,47 @@ function ChatContent() {
                   </div>
                   <div className="flex-1 overflow-hidden">
                     <p className="truncate text-xs font-medium text-text-primary">
+                      My Younger Self
+                    </p>
+                    <span className="text-[10px] text-text-tertiary">Dec 8</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-white/40 transition-colors cursor-pointer">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fae8e0] text-[#e88656]">
+                    <Orbit className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    <p className="truncate text-xs font-medium text-text-primary">
                       Startup Reality
                     </p>
                     <span className="text-[10px] text-text-tertiary">Dec 1</span>
                   </div>
                 </div>
+
+                <div className="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-white/40 transition-colors cursor-pointer">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eef0fc] text-[#745df0]">
+                    <Compass className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    <p className="truncate text-xs font-medium text-text-primary">
+                      Moving Abroad
+                    </p>
+                    <span className="text-[10px] text-text-tertiary">Nov 24</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Bottom Trajectory Brief & Delete */}
-            <div className="border-t border-white/50 pt-3">
+            {/* Bottom Links & Delete */}
+            <div className="border-t border-white/50 pt-3 space-y-2">
+              <Link
+                href="/echo"
+                className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-white/70 py-2 text-[11px] font-semibold text-[#745df0] hover:bg-white border border-white/80 transition-colors"
+              >
+                <Sparkles className="h-3 w-3" />
+                <span>View Echo Summary</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(true)}
@@ -275,7 +306,7 @@ function ChatContent() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="font-display text-sm font-semibold text-text-primary">
-                      Parallel You
+                      Future You - 2032
                     </h2>
                     <span className="flex items-center gap-1 text-[10px] font-medium text-emerald-600">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -288,8 +319,20 @@ function ChatContent() {
                 </div>
               </div>
 
-              {/* Action Icons (Share, More) */}
-              <div className="flex items-center gap-3 text-text-secondary">
+              {/* Action Icons & Fast Travel */}
+              <div className="flex items-center gap-2 text-text-secondary">
+                <Link
+                  href="/timeline"
+                  className="hidden sm:inline-flex rounded-pill bg-white/80 px-3 py-1 text-[11px] font-medium text-[#1e1927] hover:bg-white shadow-sm border border-white/70"
+                >
+                  Timeline
+                </Link>
+                <Link
+                  href="/echo"
+                  className="hidden sm:inline-flex rounded-pill bg-[#745df0] px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:opacity-90"
+                >
+                  Your Echo
+                </Link>
                 <button
                   type="button"
                   onClick={() => setDeleteModalOpen(true)}
@@ -297,14 +340,6 @@ function ChatContent() {
                   aria-label="Delete Session"
                 >
                   <Trash2 className="h-4 w-4 text-red-500" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => router.push("/choose")}
-                  className="rounded-full p-2 hover:bg-white/80 transition-colors"
-                  aria-label="Options"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
                 </button>
               </div>
             </div>
