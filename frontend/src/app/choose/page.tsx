@@ -4,226 +4,196 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Hourglass, Orbit, Compass } from "lucide-react";
-import { CosmicBackground } from "@/components/CosmicBackground";
+import { MockupBackground } from "@/components/MockupBackground";
 
 interface DimensionCardProps {
   id: string;
   title: string;
-  subtitle: string;
-  phrase: string;
   description: string;
-  accent: string;
-  borderHoverColor: string;
-  glowColor: string;
+  gradientTop: string;
+  orbColor: string;
+  iconBg: string;
   icon: React.ReactNode;
   isActive: boolean;
-  comingSoonText?: string;
   href?: string;
+  badge?: string;
 }
 
-function DimensionCard({
+function DimensionPillCard({
   title,
-  phrase,
   description,
-  accent,
+  gradientTop,
+  orbColor,
+  iconBg,
   icon,
   isActive,
-  comingSoonText,
   href,
+  badge,
 }: DimensionCardProps) {
   const router = useRouter();
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (isActive && href && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
+  const handleCardClick = () => {
+    if (isActive && href) {
       router.push(href);
     }
   };
 
-  const cardContent = (
+  return (
     <div
-      className={`relative flex h-full flex-col justify-between rounded-md p-6 md:p-8 transition-all duration-fast ${
+      onClick={handleCardClick}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-[36px] p-4 transition-all duration-300 ${
         isActive
-          ? "panel-glass cursor-pointer hover:-translate-y-1 hover:shadow-[0_0_32px_rgba(143,123,255,0.25)] active:scale-[0.98] border border-accent-parallel/40"
-          : "panel-glass cursor-not-allowed opacity-60 border border-surface-border"
+          ? "cursor-pointer glass-card hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(116,93,240,0.22)] border-2 border-white/90"
+          : "glass-card opacity-75 cursor-pointer hover:-translate-y-1"
       }`}
+      style={{ minHeight: "440px" }}
     >
-      <div>
-        {/* Top bar: Icon and status tag */}
-        <div className="flex items-center justify-between">
-          <div
-            className="flex h-12 w-12 items-center justify-center rounded-sm"
-            style={{
-              backgroundColor: isActive
-                ? "rgba(143, 123, 255, 0.15)"
-                : "rgba(255, 255, 255, 0.05)",
-              color: accent,
-            }}
-          >
-            {icon}
-          </div>
-          <span
-            className="rounded-full px-3 py-1 text-xs font-medium tracking-wide"
-            style={{
-              backgroundColor: isActive
-                ? "rgba(143, 123, 255, 0.15)"
-                : "rgba(255, 255, 255, 0.05)",
-              color: isActive ? accent : "var(--text-muted)",
-              border: `1px solid ${isActive ? "rgba(143, 123, 255, 0.3)" : "var(--surface-border)"}`,
-            }}
-          >
-            {isActive ? "Active Reality" : comingSoonText || "Coming Soon"}
-          </span>
-        </div>
+      {/* Top Arched Scene Window with Sunset/Twilight Portal Graphic */}
+      <div
+        className={`relative flex h-52 w-full flex-col items-center justify-end overflow-hidden rounded-[28px] p-4 ${gradientTop} shadow-inner border border-white/50`}
+      >
+        {/* Soft floating planetary orb */}
+        <div
+          className={`absolute top-6 h-20 w-20 rounded-full blur-[1px] shadow-lg ${orbColor}`}
+        />
 
-        {/* Dimension Title & Identity Phrase */}
-        <div className="mt-6">
-          <h2 className="text-xl font-light text-text">{title}</h2>
-          <p
-            className="mt-1 text-sm font-medium tracking-wide"
-            style={{ color: accent }}
-          >
-            &ldquo;{phrase}&rdquo;
+        {/* Silhouette Figure meditating at the horizon (Exact Mockup Match) */}
+        <div className="relative z-10 flex flex-col items-center">
+          <div className="h-5 w-5 rounded-full bg-text-primary/70 shadow-sm" />
+          <div className="h-3 w-8 rounded-t-full bg-text-primary/70 mt-0.5" />
+          <div className="mt-1 h-1 w-14 rounded-full bg-white/40" />
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-4 text-center">
+        <div>
+          {/* Centered Line Icon Tag */}
+          <div className="mx-auto -mt-8 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md border border-white/80">
+            <div className={`flex h-8 w-8 items-center justify-center rounded-full ${iconBg}`}>
+              {icon}
+            </div>
+          </div>
+
+          {/* Title & Badge */}
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <h2 className="font-display text-2xl font-normal text-text-primary">
+              {title}
+            </h2>
+            {badge && (
+              <span className="rounded-full bg-accent-parallel/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent-parallel">
+                {badge}
+              </span>
+            )}
+          </div>
+
+          {/* Description */}
+          <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+            {description}
           </p>
         </div>
 
-        {/* Narrative Description */}
-        <p className="mt-4 text-sm leading-relaxed text-text-muted">
-          {description}
-        </p>
-      </div>
-
-      {/* Action Footer */}
-      <div className="mt-8 pt-4 border-t border-surface-border">
-        {isActive ? (
-          <div className="flex items-center justify-between text-sm font-medium text-accent-parallel">
-            <span>Enter Parallel Reality</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-fast group-hover:translate-x-1" />
+        {/* Circular Action Arrow Button (Exact Mockup Match) */}
+        <div className="mt-6 flex justify-center">
+          <div
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-all duration-fast ${
+              isActive
+                ? "bg-white text-text-primary shadow-md border border-white/90 group-hover:bg-cta-dark group-hover:text-white group-hover:scale-110"
+                : "bg-white/60 text-text-tertiary border border-white/40"
+            }`}
+          >
+            <ArrowRight className="h-4 w-4" />
           </div>
-        ) : (
-          <div className="flex items-center justify-between text-xs text-text-muted">
-            <span>Available in Phase 2</span>
-            <span className="font-mono text-[10px] tracking-wider uppercase opacity-60">Locked</span>
-          </div>
-        )}
+        </div>
       </div>
-    </div>
-  );
-
-  if (isActive && href) {
-    return (
-      <Link
-        href={href}
-        className="group block h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-parallel rounded-md"
-        onKeyDown={handleKeyDown}
-        tabIndex={0}
-        aria-label={`${title} - ${phrase}. Active dimension.`}
-      >
-        {cardContent}
-      </Link>
-    );
-  }
-
-  return (
-    <div
-      tabIndex={-1}
-      aria-disabled="true"
-      aria-label={`${title} - ${phrase}. Coming soon in Phase 2.`}
-      className="h-full"
-    >
-      {cardContent}
     </div>
   );
 }
 
 export default function ChooseDimensionPage() {
   return (
-    <CosmicBackground>
-      <div className="flex min-h-[100dvh] flex-col justify-between px-6 py-8 md:px-12 md:py-12">
-        {/* Navigation Header */}
+    <MockupBackground>
+      <div className="relative flex min-h-[100dvh] flex-col justify-between p-4 md:p-8 lg:p-10">
+        {/* Top Navbar */}
         <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-text-muted transition-colors duration-fast hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-parallel rounded-sm px-2 py-1"
+            className="inline-flex items-center gap-2 rounded-pill glass-pill px-4 py-2 text-xs font-medium text-text-primary shadow-sm hover:bg-white/90 transition-all"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
           </Link>
-          <span className="text-xs text-text-muted">Step 1 of 3 · Dimension Selection</span>
+          <span className="font-display italic text-xs text-text-secondary">
+            EchoVerse Dimension Portal
+          </span>
         </header>
 
-        {/* Main Content Area */}
-        <main className="mx-auto my-auto flex w-full max-w-5xl flex-col items-center py-8">
+        {/* Central Content */}
+        <main className="mx-auto my-auto flex w-full max-w-5xl flex-col items-center py-6 text-center">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-            className="w-full text-center"
+            className="w-full"
           >
-            <h1 className="text-hero font-light tracking-tight text-text">
+            <h1 className="font-display text-4xl font-normal tracking-tight text-text-primary md:text-5xl">
               Choose Your Dimension
             </h1>
-            <p className="mt-3 text-base text-text-muted max-w-lg mx-auto">
-              Select which facet of your journey to explore.
+            <p className="mt-2 text-xs font-medium text-text-secondary md:text-sm">
+              Which version of you would you like to meet?
             </p>
 
-            {/* 3 Dimension Cards Grid */}
-            <div className="mt-12 grid grid-cols-1 gap-6 text-left md:grid-cols-3">
-              {/* Parallel (MVP Active) */}
-              <DimensionCard
+            {/* Three Arched Dimension Cards (Exact Mockup Layout) */}
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {/* 1. Past */}
+              <DimensionPillCard
+                id="past"
+                title="Past"
+                description="Revisit your journey and see how far you've come."
+                gradientTop="bg-gradient-to-b from-[#fcdbc7] via-[#f7b794] to-[#eed0be]"
+                orbColor="bg-gradient-to-tr from-[#f89b65] to-[#fedbc8]"
+                iconBg="bg-[#fcedde] text-[#e88656]"
+                icon={<Hourglass className="h-4 w-4" />}
+                isActive={true}
+                href="/setup?dimension=past"
+              />
+
+              {/* 2. Parallel (Hero Active) */}
+              <DimensionPillCard
                 id="parallel"
-                title="Parallel Self"
-                subtitle="Another path, same you"
-                phrase="Another path, same you."
-                description="Explore the timeline where you chose differently at a pivotal decision fork. Converse with your alternate self about the tradeoffs and life that followed."
-                accent="var(--accent-parallel)"
-                borderHoverColor="rgba(143, 123, 255, 0.5)"
-                glowColor="rgba(143, 123, 255, 0.2)"
-                icon={<Orbit className="h-6 w-6" aria-hidden="true" />}
+                title="Parallel"
+                badge="MVP"
+                description="Explore another reality where life took a different path."
+                gradientTop="bg-gradient-to-b from-[#ded5f8] via-[#c6b6f3] to-[#e4dcf7]"
+                orbColor="bg-gradient-to-tr from-[#7c62f2] to-[#c7b4fb]"
+                iconBg="bg-[#eeeafc] text-[#745df0]"
+                icon={<Orbit className="h-4 w-4" />}
                 isActive={true}
                 href="/setup?dimension=parallel"
               />
 
-              {/* Past (Phase 2) */}
-              <DimensionCard
-                id="past"
-                title="Past Self"
-                subtitle="The you who was still deciding"
-                phrase="The you who was still deciding."
-                description="Reflect with a younger version of yourself. Revisit how you evaluated choices, what you prioritized, and what you have learned since."
-                accent="var(--accent-past)"
-                borderHoverColor="rgba(245, 185, 122, 0.5)"
-                glowColor="rgba(245, 185, 122, 0.2)"
-                icon={<Hourglass className="h-6 w-6" aria-hidden="true" />}
-                isActive={false}
-                comingSoonText="Phase 2"
-              />
-
-              {/* Future (Phase 2) */}
-              <DimensionCard
+              {/* 3. Future */}
+              <DimensionPillCard
                 id="future"
-                title="Future Self"
-                subtitle="One possible path, not a promise"
-                phrase="One possible path, not a promise."
-                description="Explore one plausible horizon based on current aspirations. Thoughtful reflection on effort, uncertainty, and direction—never a prediction."
-                accent="var(--accent-future)"
-                borderHoverColor="rgba(94, 230, 255, 0.5)"
-                glowColor="rgba(94, 230, 255, 0.2)"
-                icon={<Compass className="h-6 w-6" aria-hidden="true" />}
-                isActive={false}
-                comingSoonText="Phase 2"
+                title="Future"
+                description="Meet a possible future you and get new perspectives."
+                gradientTop="bg-gradient-to-b from-[#cae9f6] via-[#a3dcf1] to-[#d6effa]"
+                orbColor="bg-gradient-to-tr from-[#3ab5dc] to-[#bfe8f7]"
+                iconBg="bg-[#e4f6fc] text-[#38b6db]"
+                icon={<Compass className="h-4 w-4" />}
+                isActive={true}
+                href="/setup?dimension=future"
               />
             </div>
           </motion.div>
         </main>
 
-        {/* Footer info */}
-        <footer className="mx-auto w-full max-w-5xl text-center pt-4">
-          <p className="text-xs text-text-muted/60">
-            Parallel dimension is enabled for MVP testing. Past and Future dimensions will unlock in Phase 2.
+        <footer className="mx-auto w-full max-w-5xl text-center pt-2">
+          <p className="text-[11px] text-text-tertiary">
+            Every choice creates a distinct trajectory. Select a dimension to begin.
           </p>
         </footer>
       </div>
-    </CosmicBackground>
+    </MockupBackground>
   );
 }

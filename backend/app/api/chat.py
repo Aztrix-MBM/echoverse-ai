@@ -75,3 +75,4 @@ async def chat_stream(request: ChatRequest, db: Session = Depends(get_db)):
 def get_session_messages(session_id: str, limit: int = 50, db: Session = Depends(get_db)):
     get_active_session(session_id, db)
     return ChatService.get_messages(db, session_id, limit=limit)
+

@@ -17,3 +17,4 @@ class MessageModel(Base):
     content = Column(Text, nullable=False)
     safety_flag = Column(String(20), nullable=True, default="none")  # "none" | "distress" | "crisis"
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+

@@ -18,3 +18,4 @@ class LLMProvider(Protocol):
         self, messages: list[Message], *, max_tokens: int, temperature: float = 0.7
     ) -> AsyncIterator[str]:
         ...
+

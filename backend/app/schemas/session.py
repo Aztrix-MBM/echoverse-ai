@@ -42,3 +42,4 @@ class SessionSummaryResponse(BaseModel):
     explore_focus: Optional[str] = None
     turn_count: int
     timeline_preview: TimelinePreview
+

@@ -122,3 +122,4 @@ class ChatService:
         except Exception as exc:
             err_payload = json.dumps({"code": "llm_error", "message": "Failed to stream reflection."})
             yield f"event: error\ndata: {err_payload}\n\n"
+

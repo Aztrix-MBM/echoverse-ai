@@ -37,3 +37,4 @@ class MockStreamingProvider:
         for token in tokens:
             await asyncio.sleep(0.04)
             yield token
+

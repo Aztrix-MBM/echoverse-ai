@@ -4,53 +4,49 @@ import { useState, useId, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
-import { CosmicBackground } from "@/components/CosmicBackground";
+import {
+  ArrowLeft,
+  ArrowRight,
+  User,
+  Calendar,
+  Briefcase,
+  Target,
+  Sparkles,
+  ShieldCheck,
+} from "lucide-react";
+import { MockupBackground } from "@/components/MockupBackground";
 
 function SetupFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dimension = searchParams.get("dimension") || "parallel";
 
-  const [decision, setDecision] = useState("");
-  const [currentGoal, setCurrentGoal] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [age, setAge] = useState<string>("");
-  const [exploreFocus, setExploreFocus] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [age, setAge] = useState("");
+  const [currentStage, setCurrentStage] = useState("College");
+  const [currentGoal, setCurrentGoal] = useState("");
+  const [decision, setDecision] = useState("");
+  const [consent, setConsent] = useState(true);
 
   const [touched, setTouched] = useState<{ [key: string]: boolean }>({});
 
-  const decisionId = useId();
-  const goalId = useId();
-  const nameId = useId();
-  const ageId = useId();
-  const focusId = useId();
-  const consentId = useId();
-
-  // Field validation
-  const isDecisionValid = decision.trim().length >= 10 && decision.length <= 500;
-  const isGoalValid = currentGoal.trim().length >= 5 && currentGoal.length <= 300;
-  const isNameValid = displayName.length <= 40;
-  const parsedAge = age.trim() === "" ? null : parseInt(age, 10);
-  const isAgeValid =
-    parsedAge === null || (!isNaN(parsedAge) && parsedAge >= 13 && parsedAge <= 100);
-  const isFocusValid = exploreFocus.length <= 300;
-
-  const isFormValid =
-    isDecisionValid && isGoalValid && isNameValid && isAgeValid && isFocusValid && consent;
+  const isDecisionValid = decision.trim().length >= 10;
+  const isGoalValid = currentGoal.trim().length >= 3;
+  const isFormValid = isDecisionValid && isGoalValid && consent;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormValid) return;
 
+    const parsedAge = age.trim() === "" ? null : parseInt(age, 10);
+
     const setupPayload = {
       dimension,
       decision: decision.trim(),
-      current_goal: currentGoal.trim(),
+      current_goal: `${currentStage} · ${currentGoal.trim()}`,
       display_name: displayName.trim() || undefined,
       age: parsedAge ?? undefined,
-      explore_focus: exploreFocus.trim() || undefined,
+      explore_focus: decision.trim(),
     };
 
     if (typeof window !== "undefined") {
@@ -60,249 +56,218 @@ function SetupFormContent() {
     router.push("/reality");
   };
 
-  const getMissingReason = () => {
-    if (!isDecisionValid) return "Please enter the pivotal choice you want to explore (min 10 characters).";
-    if (!isGoalValid) return "Please share what you are currently working towards (min 5 characters).";
-    if (!isAgeValid) return "Age must be between 13 and 100 if provided.";
-    if (!consent) return "Please review and check the privacy and data storage consent.";
-    return null;
-  };
-
   return (
-    <div className="flex min-h-[100dvh] flex-col justify-between px-6 py-8 md:px-12 md:py-12">
-      {/* Navigation Header */}
-      <header className="mx-auto flex w-full max-w-2xl items-center justify-between">
+    <div className="relative flex min-h-[100dvh] flex-col justify-between p-4 md:p-8 lg:p-10">
+      {/* Top Header */}
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between">
         <Link
           href="/choose"
-          className="inline-flex items-center gap-2 text-sm text-text-muted transition-colors duration-fast hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-parallel rounded-sm px-2 py-1"
+          className="inline-flex items-center gap-2 rounded-pill glass-pill px-4 py-2 text-xs font-medium text-text-primary shadow-sm hover:bg-white/90 transition-all"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Choose Dimension</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back</span>
         </Link>
-        <span className="text-xs text-text-muted">Step 2 of 3 · Setup Reality</span>
+
+        {/* Step indicator (Exact Mockup Match) */}
+        <div className="flex items-center gap-2 text-xs text-text-secondary font-medium">
+          <span>Step 1 of 3</span>
+          <div className="flex items-center gap-1">
+            <span className="h-1.5 w-4 rounded-full bg-cta-dark" />
+            <span className="h-1.5 w-1.5 rounded-full bg-text-secondary/30" />
+            <span className="h-1.5 w-1.5 rounded-full bg-text-secondary/30" />
+          </div>
+        </div>
       </header>
 
-      {/* Setup Form Container */}
-      <main className="mx-auto my-auto w-full max-w-2xl py-6">
+      {/* Main 2-Column Container (Left Form + Right Archway Portal) */}
+      <main className="mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 py-6 lg:grid-cols-12">
+        {/* Left Column: Form (7 cols) */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, x: -15 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className="panel-glass rounded-md p-6 md:p-10"
+          className="glass-card rounded-[32px] p-6 md:p-10 lg:col-span-7"
         >
-          <div>
-            <span className="inline-flex items-center rounded-full bg-accent-parallel/15 px-3 py-1 text-xs font-medium text-accent-parallel">
-              Parallel Reality Setup
-            </span>
-            <h1 className="text-hero font-light tracking-tight text-text mt-4">
-              Anchor Your Reality
-            </h1>
-            <p className="mt-2 text-sm text-text-muted">
-              Every reflection begins with a choice. Share one decision that you
-              still reflect on.
-            </p>
-          </div>
+          <span className="rounded-full bg-accent-parallel/10 px-3 py-1 text-xs font-semibold text-accent-parallel uppercase tracking-wider">
+            {dimension} Reality
+          </span>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
-            {/* Field 1: Decision (Required, First per UX guide B3) */}
-            <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor={decisionId}
-                  className="text-sm font-medium text-text flex items-center gap-1.5"
-                >
-                  What is one decision you keep thinking about?
-                  <span className="text-accent-parallel" aria-hidden="true">*</span>
-                </label>
-                {decision.length >= 400 && (
-                  <span className="text-xs text-text-muted font-mono">
-                    {decision.length}/500
-                  </span>
-                )}
-              </div>
-              <textarea
-                id={decisionId}
-                required
-                rows={3}
-                value={decision}
-                onChange={(e) => setDecision(e.target.value)}
-                onBlur={() => setTouched((prev) => ({ ...prev, decision: true }))}
-                placeholder="e.g. I took the job in Chennai instead of the one in Bangalore"
-                maxLength={500}
-                aria-describedby={`${decisionId}-desc ${decisionId}-err`}
-                className="mt-2 w-full rounded-sm border border-surface-border bg-bg-elev/80 px-4 py-3 text-sm text-text placeholder:text-text-muted/50 focus:border-accent-parallel focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-parallel"
-              />
-              <p id={`${decisionId}-desc`} className="mt-1 text-xs text-text-muted">
-                Name the choice, the path you took, and what you left behind.
-              </p>
-              {touched.decision && !isDecisionValid && (
-                <p id={`${decisionId}-err`} role="alert" className="mt-1 text-xs text-danger">
-                  Please share your decision with at least 10 characters.
-                </p>
-              )}
-            </div>
+          <h1 className="font-display mt-3 text-3xl font-normal text-text-primary md:text-4xl">
+            Let&apos;s Create Your Reality
+          </h1>
+          <p className="mt-2 text-xs leading-relaxed text-text-secondary md:text-sm">
+            Tell us a bit about yourself. This helps create a more meaningful conversation.
+          </p>
 
-            {/* Field 2: Current Goal (Required) */}
-            <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor={goalId}
-                  className="text-sm font-medium text-text flex items-center gap-1.5"
-                >
-                  What are you working towards right now in your actual life?
-                  <span className="text-accent-parallel" aria-hidden="true">*</span>
-                </label>
-                {currentGoal.length >= 240 && (
-                  <span className="text-xs text-text-muted font-mono">
-                    {currentGoal.length}/300
-                  </span>
-                )}
-              </div>
-              <input
-                id={goalId}
-                type="text"
-                required
-                value={currentGoal}
-                onChange={(e) => setCurrentGoal(e.target.value)}
-                onBlur={() => setTouched((prev) => ({ ...prev, goal: true }))}
-                placeholder="e.g. Transitioning into product leadership and building stable savings"
-                maxLength={300}
-                aria-describedby={`${goalId}-err`}
-                className="mt-2 w-full rounded-sm border border-surface-border bg-bg-elev/80 px-4 py-3 text-sm text-text placeholder:text-text-muted/50 focus:border-accent-parallel focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-parallel"
-              />
-              {touched.goal && !isGoalValid && (
-                <p id={`${goalId}-err`} role="alert" className="mt-1 text-xs text-danger">
-                  Please share your current focus (min 5 characters).
-                </p>
-              )}
-            </div>
-
-            {/* Optional Fields Row: Display Name & Age */}
+          <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
+            {/* Row 1: Your Name & Age */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor={nameId} className="text-sm font-medium text-text">
-                  Display Name <span className="text-xs text-text-muted font-normal">(optional)</span>
+                <label className="text-xs font-medium text-text-primary">
+                  Your Name
                 </label>
-                <input
-                  id={nameId}
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Alex"
-                  maxLength={40}
-                  className="mt-2 w-full rounded-sm border border-surface-border bg-bg-elev/80 px-4 py-2.5 text-sm text-text placeholder:text-text-muted/50 focus:border-accent-parallel focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-parallel"
-                />
-              </div>
-
-              <div>
-                <label htmlFor={ageId} className="text-sm font-medium text-text">
-                  Age <span className="text-xs text-text-muted font-normal">(optional, 13–100)</span>
-                </label>
-                <input
-                  id={ageId}
-                  type="number"
-                  min={13}
-                  max={100}
-                  value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                  onBlur={() => setTouched((prev) => ({ ...prev, age: true }))}
-                  placeholder="e.g. 27"
-                  aria-describedby={`${ageId}-err`}
-                  className="mt-2 w-full rounded-sm border border-surface-border bg-bg-elev/80 px-4 py-2.5 text-sm text-text placeholder:text-text-muted/50 focus:border-accent-parallel focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-parallel"
-                />
-                {touched.age && !isAgeValid && (
-                  <p id={`${ageId}-err`} role="alert" className="mt-1 text-xs text-danger">
-                    Age must be a number between 13 and 100.
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Field 5: What to explore (Optional) */}
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor={focusId} className="text-sm font-medium text-text">
-                  What would you like to explore about this other path?{" "}
-                  <span className="text-xs text-text-muted font-normal">(optional)</span>
-                </label>
-                {exploreFocus.length >= 240 && (
-                  <span className="text-xs text-text-muted font-mono">
-                    {exploreFocus.length}/300
-                  </span>
-                )}
-              </div>
-              <input
-                id={focusId}
-                type="text"
-                value={exploreFocus}
-                onChange={(e) => setExploreFocus(e.target.value)}
-                placeholder="e.g. Did the tradeoffs feel worth it five years in?"
-                maxLength={300}
-                className="mt-2 w-full rounded-sm border border-surface-border bg-bg-elev/80 px-4 py-2.5 text-sm text-text placeholder:text-text-muted/50 focus:border-accent-parallel focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-parallel"
-              />
-            </div>
-
-            {/* Privacy Notice & Consent Block (Section 9.4 & DPDP compliance) */}
-            <div className="rounded-sm border border-surface-border bg-surface p-4">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-parallel" />
-                <div className="text-xs leading-relaxed text-text-muted">
-                  <p className="font-medium text-text">Privacy & Anonymous Session</p>
-                  <p className="mt-1">
-                    We store your answers under an anonymous session key for up to 30 days
-                    to let you resume your conversation. No password or email is collected.
-                    You can delete your session and all generated messages at any time
-                    directly from the chat menu.
-                  </p>
+                <div className="relative mt-1.5">
+                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+                  <input
+                    type="text"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="e.g. Karthik"
+                    className="glass-input w-full rounded-2xl py-3 pl-10 pr-4 text-xs text-text-primary placeholder:text-text-tertiary/60 transition-all"
+                  />
                 </div>
               </div>
 
-              <div className="mt-4 flex items-start gap-3 pt-3 border-t border-surface-border">
-                <input
-                  id={consentId}
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-surface-border bg-bg-elev text-accent-parallel focus:ring-accent-parallel"
-                />
-                <label htmlFor={consentId} className="text-xs font-medium text-text cursor-pointer">
-                  I understand and agree to anonymous session storage for this reflection.
+              <div>
+                <label className="text-xs font-medium text-text-primary">
+                  Age
                 </label>
+                <div className="relative mt-1.5">
+                  <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+                  <input
+                    type="number"
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    placeholder="e.g. 20"
+                    min={13}
+                    max={100}
+                    className="glass-input w-full rounded-2xl py-3 pl-10 pr-4 text-xs text-text-primary placeholder:text-text-tertiary/60 transition-all"
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Submit Button & Inline Feedback */}
+            {/* Row 2: Current Stage (Dropdown) */}
+            <div>
+              <label className="text-xs font-medium text-text-primary">
+                Current Stage
+              </label>
+              <div className="relative mt-1.5">
+                <Briefcase className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+                <select
+                  value={currentStage}
+                  onChange={(e) => setCurrentStage(e.target.value)}
+                  className="glass-input w-full appearance-none rounded-2xl py-3 pl-10 pr-10 text-xs text-text-primary transition-all cursor-pointer"
+                >
+                  <option value="College">College / Student</option>
+                  <option value="Early Career">Early Career (1–3 years)</option>
+                  <option value="Mid Career">Mid Career / Senior</option>
+                  <option value="Founder / Independent">Founder / Independent Creator</option>
+                  <option value="Career Transition">Exploring Career Transition</option>
+                </select>
+                <div className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-text-tertiary text-xs">
+                  ▼
+                </div>
+              </div>
+            </div>
+
+            {/* Row 3: Your Goals */}
+            <div>
+              <label className="text-xs font-medium text-text-primary flex items-center justify-between">
+                <span>Your Goals</span>
+                <span className="text-[10px] text-text-tertiary font-normal">What you are working towards</span>
+              </label>
+              <div className="relative mt-1.5">
+                <Target className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+                <input
+                  type="text"
+                  required
+                  value={currentGoal}
+                  onChange={(e) => setCurrentGoal(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, goal: true }))}
+                  placeholder="e.g. Become a software developer and launch my own venture"
+                  className="glass-input w-full rounded-2xl py-3 pl-10 pr-4 text-xs text-text-primary placeholder:text-text-tertiary/60 transition-all"
+                />
+              </div>
+              {touched.goal && !isGoalValid && (
+                <p className="mt-1 text-[11px] text-red-500">Please describe your goal.</p>
+              )}
+            </div>
+
+            {/* Row 4: What would you like to explore? (Pivotal Decision) */}
+            <div>
+              <label className="text-xs font-medium text-text-primary flex items-center justify-between">
+                <span>What would you like to explore? (The Decision)</span>
+                <span className="text-[10px] text-text-tertiary font-normal">Pivotal choice to rethink</span>
+              </label>
+              <div className="relative mt-1.5">
+                <Sparkles className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-accent-parallel" />
+                <textarea
+                  rows={3}
+                  required
+                  value={decision}
+                  onChange={(e) => setDecision(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, decision: true }))}
+                  placeholder="e.g. What if I had chosen a different career instead of the safe corporate path?"
+                  className="glass-input w-full rounded-2xl py-3 pl-10 pr-4 text-xs text-text-primary placeholder:text-text-tertiary/60 transition-all"
+                />
+              </div>
+              {touched.decision && !isDecisionValid && (
+                <p className="mt-1 text-[11px] text-red-500">Please share your decision with at least 10 characters.</p>
+              )}
+            </div>
+
+            {/* Privacy Checkbox */}
+            <div className="flex items-start gap-2.5 pt-1">
+              <input
+                type="checkbox"
+                id="consent-check"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-accent-parallel focus:ring-accent-parallel"
+              />
+              <label htmlFor="consent-check" className="text-[11px] text-text-secondary cursor-pointer">
+                I understand EchoVerse stores this session anonymously to explore my reflective journey.
+              </label>
+            </div>
+
+            {/* Submit Button (Exact Mockup Dark Pill Match) */}
             <div className="pt-2">
               <button
                 type="submit"
                 disabled={!isFormValid}
-                className={`group flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-medium transition-all duration-fast ${
+                className={`group flex min-h-[48px] w-full items-center justify-center gap-3 rounded-pill px-8 py-3.5 text-xs font-medium tracking-wide transition-all duration-fast ${
                   isFormValid
-                    ? "bg-accent-parallel text-bg hover:shadow-[0_0_24px_rgba(143,123,255,0.4)] active:scale-[0.99] cursor-pointer"
-                    : "bg-surface text-text-muted/50 border border-surface-border cursor-not-allowed"
-                } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-parallel`}
+                    ? "bg-cta-dark text-white hover:bg-cta-dark-hover shadow-lg hover:shadow-glow cursor-pointer active:scale-[0.99]"
+                    : "bg-cta-dark/50 text-white/60 cursor-not-allowed"
+                }`}
               >
-                <span>Enter Reality</span>
-                <ArrowRight
-                  className={`h-4 w-4 transition-transform duration-fast ${
-                    isFormValid ? "group-hover:translate-x-1" : ""
-                  }`}
-                />
+                <span>Create My Reality</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-1" />
               </button>
-
-              {!isFormValid && (
-                <p className="mt-2 text-center text-xs text-text-muted">
-                  {getMissingReason()}
-                </p>
-              )}
             </div>
           </form>
         </motion.div>
+
+        {/* Right Column: Architectural Archway Scene with Figure (Exact Mockup Match, 5 cols) */}
+        <motion.div
+          initial={{ opacity: 0, x: 15 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+          className="relative hidden h-full min-h-[500px] flex-col items-center justify-center overflow-hidden rounded-[40px] border border-white/70 bg-gradient-to-b from-[#fde6d8]/70 via-[#f9d7c4]/50 to-[#e9d6fb]/60 p-8 shadow-card lg:col-span-5 lg:flex"
+        >
+          {/* Concentric sculptural arch portals */}
+          <div className="absolute inset-x-8 top-8 bottom-12 rounded-t-full border-t-4 border-l-4 border-r-4 border-white/80 bg-gradient-to-b from-white/40 to-transparent shadow-md" />
+          <div className="absolute inset-x-14 top-14 bottom-14 rounded-t-full border-t-2 border-l-2 border-r-2 border-white/60" />
+
+          {/* Glowing sunset horizon */}
+          <div className="absolute bottom-16 h-36 w-full bg-gradient-to-t from-[#f9cbb1] via-[#fedcc8]/50 to-transparent" />
+
+          {/* Silhouette Figure meditating overlooking horizon */}
+          <div className="relative z-10 mt-auto mb-6 flex flex-col items-center">
+            <div className="h-7 w-7 rounded-full bg-text-primary/75 shadow-md" />
+            <div className="h-5 w-12 rounded-t-full bg-text-primary/75 mt-0.5" />
+            <div className="mt-2 h-1.5 w-28 rounded-full bg-white/60" />
+            <p className="font-display italic text-[11px] text-text-secondary mt-4">
+              &ldquo;Your alternate self is taking shape.&rdquo;
+            </p>
+          </div>
+        </motion.div>
       </main>
 
-      <footer className="mx-auto w-full max-w-2xl text-center pt-2">
-        <p className="text-xs text-text-muted/60">
-          EchoVerse never gives medical, legal, or financial advice.
+      <footer className="mx-auto w-full max-w-6xl text-center pt-2">
+        <p className="text-[11px] text-text-tertiary">
+          EchoVerse is a reflective tool, not therapy, advice, or a prediction of your future.
         </p>
       </footer>
     </div>
@@ -311,10 +276,10 @@ function SetupFormContent() {
 
 export default function SetupPage() {
   return (
-    <CosmicBackground>
+    <MockupBackground>
       <Suspense fallback={<div className="min-h-[100dvh]" />}>
         <SetupFormContent />
       </Suspense>
-    </CosmicBackground>
+    </MockupBackground>
   );
 }

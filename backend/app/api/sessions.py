@@ -56,3 +56,4 @@ def delete_session(session_id: str, db: Session = Depends(get_db)):
             detail={"code": "session_not_found", "message": "This reality has faded or does not exist."},
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+

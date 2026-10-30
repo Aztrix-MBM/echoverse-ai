@@ -11,3 +11,4 @@ def get_llm_provider() -> LLMProvider:
         # Default mock for Step 7; Step 8 will inject OpenAICompatibleProvider
         _provider_instance = MockStreamingProvider()
     return _provider_instance
+

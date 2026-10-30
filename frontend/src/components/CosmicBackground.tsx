@@ -38,3 +38,4 @@ export function CosmicBackground({ children }: CosmicBackgroundProps) {
     </div>
   );
 }
+
