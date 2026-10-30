@@ -65,6 +65,12 @@ export interface EchoResponse {
   takeaway: string;
 }
 
+export interface ChatStreamCallbacks {
+  onToken: (text: string) => void;
+  onDone: (messageId: string) => void;
+  onError: (error: ApiError) => void;
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {}
@@ -127,5 +133,86 @@ export const api = {
     await request<void>(`/api/sessions/${id}`, {
       method: "DELETE",
     });
+  },
+
+  async streamChat(
+    sessionId: string,
+    message: string,
+    callbacks: ChatStreamCallbacks
+  ): Promise<void> {
+    const url = `${API_BASE_URL}/api/chat`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ session_id: sessionId, message }),
+    });
+
+    if (!response.ok) {
+      let err: ApiError;
+      try {
+        const json = await response.json();
+        err = json.error || { code: `http_${response.status}`, message: "Chat request failed" };
+      } catch {
+        err = { code: `http_${response.status}`, message: "Chat request failed" };
+      }
+      callbacks.onError(err);
+      return;
+    }
+
+    if (!response.body) {
+      callbacks.onError({ code: "no_body", message: "No response body received" });
+      return;
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+
+          let eventName = "message";
+          let dataText = "";
+
+          const parts = line.split("\n");
+          for (const p of parts) {
+            if (p.startsWith("event: ")) {
+              eventName = p.slice(7).trim();
+            } else if (p.startsWith("data: ")) {
+              dataText = p.slice(6).trim();
+            }
+          }
+
+          if (dataText) {
+            try {
+              const data = JSON.parse(dataText);
+              if (eventName === "token") {
+                callbacks.onToken(data.text || "");
+              } else if (eventName === "done") {
+                callbacks.onDone(data.message_id || "");
+              } else if (eventName === "error") {
+                callbacks.onError({ code: data.code || "stream_error", message: data.message || "Streaming failed" });
+              }
+            } catch {
+              // Ignore partial JSON
+            }
+          }
+        }
+      }
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      callbacks.onError({ code: "stream_aborted", message: err.message || "Connection was interrupted." });
+    }
   },
 };

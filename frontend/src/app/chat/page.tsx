@@ -15,18 +15,15 @@ import {
   AlertCircle,
   Clock,
   RefreshCw,
-  ExternalLink,
-  ChevronDown,
 } from "lucide-react";
 import { CosmicBackground } from "@/components/CosmicBackground";
-import { api, SessionResponse } from "@/lib/api";
+import { api, SessionResponse, ApiError } from "@/lib/api";
 
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
-  incomplete?: boolean;
 }
 
 type ErrorStateType =
@@ -44,7 +41,6 @@ function ChatContent() {
   const sessionId = searchParams.get("s");
 
   const [session, setSession] = useState<SessionResponse | null>(null);
-  const [sessionLoading, setSessionLoading] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -68,27 +64,40 @@ function ChatContent() {
     scrollToBottom();
   }, [messages, streamingContent, isTyping]);
 
-  // Load session or mock initial state
+  // Load session & restore message history from database (Step 7 DoD)
   useEffect(() => {
     if (!sessionId) {
-      // In dev or direct access without session, redirect or prompt choose
-      setSessionLoading(false);
+      router.replace("/choose");
       return;
     }
 
-    async function fetchSession() {
+    async function initChat() {
       try {
-        const data = await api.getSession(sessionId!);
-        setSession(data);
+        const sessionData = await api.getSession(sessionId!);
+        setSession(sessionData);
 
-        // Initial welcome message from alternate self referencing user's decision (File 2 B3)
-        const initialGreeting: ChatMessage = {
-          id: "welcome-msg",
-          role: "assistant",
-          content: `I've been thinking about ${data.decision.toLowerCase()}. In this timeline, taking that alternate leap changed the pace of everything. What made you revisit that choice today?`,
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        };
-        setMessages([initialGreeting]);
+        // Fetch persisted messages from database
+        const dbMessages = await api.getMessages(sessionId!);
+        if (dbMessages && dbMessages.length > 0) {
+          const formatted: ChatMessage[] = dbMessages.map((m) => ({
+            id: m.id,
+            role: m.role,
+            content: m.content,
+            timestamp: m.created_at
+              ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              : "",
+          }));
+          setMessages(formatted);
+        } else {
+          // If fresh session with 0 messages, show initial greeting hook (File 2 B3)
+          const welcome: ChatMessage = {
+            id: "welcome-init",
+            role: "assistant",
+            content: `I've been thinking about ${sessionData.decision.toLowerCase()}. In this timeline, taking that alternate leap changed everything about my path. What part of that choice lingers most for you?`,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          };
+          setMessages([welcome]);
+        }
       } catch (err: unknown) {
         const apiErr = err as { code?: string };
         if (apiErr.code === "session_not_found" || apiErr.code === "http_404") {
@@ -96,13 +105,11 @@ function ChatContent() {
         } else {
           setActiveError("network_error");
         }
-      } finally {
-        setSessionLoading(false);
       }
     }
 
-    fetchSession();
-  }, [sessionId]);
+    initChat();
+  }, [sessionId, router]);
 
   // Rate limit countdown timer
   useEffect(() => {
@@ -119,53 +126,14 @@ function ChatContent() {
     return () => clearInterval(interval);
   }, [rateLimitCountdown, activeError]);
 
-  // Fake streaming simulation for Step 6
-  const simulateAssistantReply = async (userPrompt: string) => {
-    setIsTyping(true);
-    setIsStreaming(true);
-    setStreamingContent("");
-
-    // Simulate network delay before first token arrives
-    await new Promise((r) => setTimeout(r, 600));
-    setIsTyping(false);
-
-    const decisionContext = session?.decision || "that pivotal fork";
-    const sampleTokens = [
-      "When ", "I ", "look ", "back ", "on ", `${decisionContext}, `,
-      "the ", "tradeoffs ", "were ", "not ", "what ", "I ", "anticipated. ",
-      "There ", "were ", "seasons ", "of ", "real ", "uncertainty ", "in ", "the ", "beginning, ",
-      "especially ", "learning ", "to ", "trust ", "my ", "own ", "rhythm. ",
-      "Looking ", "at ", "where ", "you ", "stand ", "today, ",
-      "what ", "part ", "of ", "that ", "path ", "do ", "you ", "wonder ", "about ", "the ", "most?"
-    ];
-
-    let accumulated = "";
-    for (const token of sampleTokens) {
-      await new Promise((r) => setTimeout(r, 35));
-      accumulated += token;
-      setStreamingContent(accumulated);
-    }
-
-    // Complete streaming
-    const newAssistantMsg: ChatMessage = {
-      id: `assistant-${Date.now()}`,
-      role: "assistant",
-      content: accumulated,
-      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    };
-
-    setMessages((prev) => [...prev, newAssistantMsg]);
-    setStreamingContent("");
-    setIsStreaming(false);
-  };
-
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const trimmed = input.trim();
-    if (!trimmed || isStreaming || activeError === "rate_limit") return;
+    if (!trimmed || isStreaming || activeError === "rate_limit" || !sessionId) return;
 
     if (trimmed.length > 2000) return;
 
+    // Optimistically add user message to list
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: "user",
@@ -179,7 +147,46 @@ function ChatContent() {
       textareaRef.current.style.height = "auto";
     }
 
-    await simulateAssistantReply(trimmed);
+    setIsTyping(true);
+    setIsStreaming(true);
+    setStreamingContent("");
+    setActiveError("none");
+
+    let streamBuffer = "";
+
+    await api.streamChat(sessionId, trimmed, {
+      onToken: (token: string) => {
+        setIsTyping(false);
+        streamBuffer += token;
+        setStreamingContent(streamBuffer);
+      },
+      onDone: (messageId: string) => {
+        const assistantMsg: ChatMessage = {
+          id: messageId || `assistant-${Date.now()}`,
+          role: "assistant",
+          content: streamBuffer.trim(),
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        };
+        setMessages((prev) => [...prev, assistantMsg]);
+        setStreamingContent("");
+        setIsStreaming(false);
+        setIsTyping(false);
+      },
+      onError: (err: ApiError) => {
+        setIsStreaming(false);
+        setIsTyping(false);
+        if (err.code === "session_turn_limit" || err.code === "http_409") {
+          setActiveError("turn_limit");
+        } else if (err.code === "session_not_found" || err.code === "http_404") {
+          setActiveError("session_expired");
+        } else if (err.code === "rate_limited" || err.code === "http_429") {
+          setActiveError("rate_limit");
+          setRateLimitCountdown(60);
+        } else {
+          setActiveError("network_error");
+        }
+      },
+    });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -255,7 +262,7 @@ function ChatContent() {
             <button
               type="button"
               onClick={() => setDeleteModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded border border-surface-border bg-surface px-2.5 py-1 text-xs text-text-muted hover:text-danger hover:border-danger/40 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded border border-surface-border bg-surface px-2.5 py-1 text-xs text-text-muted hover:text-danger hover:border-danger/40 transition-colors cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Delete my data</span>
@@ -458,7 +465,7 @@ function ChatContent() {
                   );
                 })}
 
-                {/* Active Streaming Node */}
+                {/* Active Streaming Node (Step 7 SSE) */}
                 {isStreaming && (
                   <div className="flex flex-col items-start">
                     <span className="mb-1 text-[11px] font-mono tracking-wider uppercase text-accent-parallel">
@@ -606,7 +613,6 @@ function ChatContent() {
                       value={input}
                       onChange={(e) => {
                         setInput(e.target.value);
-                        // Auto-grow height
                         e.target.style.height = "auto";
                         e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`;
                       }}

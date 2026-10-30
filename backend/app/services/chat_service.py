@@ -1,0 +1,124 @@
+import json
+import uuid
+from datetime import datetime, timezone
+from typing import AsyncIterator, List
+from sqlalchemy.orm import Session
+from app.models.session import SessionModel
+from app.models.message import MessageModel
+from app.schemas.chat import MessageItem
+from app.providers.base import Message, LLMProvider
+from app.prompts.shared import SHARED_RULES
+from app.prompts.parallel import build_parallel_persona_prompt
+
+
+class ChatService:
+    @staticmethod
+    def get_messages(db: Session, session_id: str, limit: int = 50) -> List[MessageItem]:
+        rows = (
+            db.query(MessageModel)
+            .filter(MessageModel.session_id == session_id)
+            .order_by(MessageModel.created_at.asc())
+            .limit(limit)
+            .all()
+        )
+        return [
+            MessageItem(
+                id=r.id,
+                session_id=r.session_id,
+                role=r.role,
+                content=r.content,
+                safety_flag=r.safety_flag,
+                created_at=r.created_at.isoformat() if r.created_at else "",
+            )
+            for r in rows
+        ]
+
+    @staticmethod
+    def build_context(session: SessionModel, history: List[MessageModel], current_msg: str) -> List[Message]:
+        timeline_dict = json.loads(session.timeline_json) if session.timeline_json else {}
+
+        # Render timeline as bullet points per Section 5.2
+        bullets = [
+            f"• Decision: {timeline_dict.get('decision', session.decision)}",
+            f"• Alternate Career: {timeline_dict.get('career', 'Independent path')}",
+            f"• Setting / City: {timeline_dict.get('city_or_setting', 'Alternate setting')}",
+            f"• First milestone: {timeline_dict.get('key_event_1', '')}",
+            f"• Subsequent chapter: {timeline_dict.get('key_event_2', '')}",
+            f"• Tone: {timeline_dict.get('tone', 'Reflective and grounded')}",
+        ]
+        timeline_bullets = "\n".join(bullets)
+
+        persona_prompt = build_parallel_persona_prompt(session.decision, timeline_bullets)
+        full_system_prompt = f"{SHARED_RULES}\n\n{persona_prompt}"
+
+        if session.summary:
+            full_system_prompt += f"\n\nContext summary of conversation so far:\n{session.summary}"
+
+        messages: List[Message] = [Message(role="system", content=full_system_prompt)]
+
+        # Append last 12 messages from history (Section 6.2)
+        recent_history = history[-12:] if len(history) > 12 else history
+        for m in recent_history:
+            messages.append(Message(role=m.role, content=m.content))
+
+        # Current user message
+        messages.append(Message(role="user", content=current_msg))
+
+        return messages
+
+    @staticmethod
+    async def stream_chat(
+        db: Session,
+        session_row: SessionModel,
+        user_text: str,
+        provider: LLMProvider,
+    ) -> AsyncIterator[str]:
+        # 1. Save user message
+        user_msg_id = str(uuid.uuid4())
+        user_msg = MessageModel(
+            id=user_msg_id,
+            session_id=session_row.id,
+            role="user",
+            content=user_text,
+            safety_flag="none",
+        )
+        db.add(user_msg)
+
+        # Increment turn count
+        session_row.turn_count += 1
+        db.commit()
+
+        # 2. Build context
+        history = (
+            db.query(MessageModel)
+            .filter(MessageModel.session_id == session_row.id)
+            .order_by(MessageModel.created_at.asc())
+            .all()
+        )
+        context = ChatService.build_context(session_row, history[:-1], user_text)
+
+        # 3. Stream from provider
+        accumulated_text = ""
+        try:
+            async for chunk in provider.stream(context, max_tokens=400):
+                accumulated_text += chunk
+                payload = json.dumps({"text": chunk})
+                yield f"event: token\ndata: {payload}\n\n"
+
+            # 4. Save assistant message on completion
+            assistant_msg_id = str(uuid.uuid4())
+            assistant_msg = MessageModel(
+                id=assistant_msg_id,
+                session_id=session_row.id,
+                role="assistant",
+                content=accumulated_text.strip(),
+                safety_flag="none",
+            )
+            db.add(assistant_msg)
+            db.commit()
+
+            done_payload = json.dumps({"message_id": assistant_msg_id})
+            yield f"event: done\ndata: {done_payload}\n\n"
+        except Exception as exc:
+            err_payload = json.dumps({"code": "llm_error", "message": "Failed to stream reflection."})
+            yield f"event: error\ndata: {err_payload}\n\n"
