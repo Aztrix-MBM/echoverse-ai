@@ -1,10 +1,15 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.core.config import get_settings
+from app.core.database import Base, engine
 from app.api.health import router as health_router
+from app.api.sessions import router as sessions_router
 
 settings = get_settings()
+
+# Create tables in SQLite if they don't exist
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="EchoVerse AI API",
@@ -22,14 +27,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Base API routers
+# Routers
 app.include_router(health_router, prefix="/api", tags=["Health"])
+app.include_router(sessions_router, prefix="/api", tags=["Sessions"])
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    if isinstance(exc.detail, dict) and "code" in exc.detail:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": exc.detail},
+        )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"code": f"http_{exc.status_code}", "message": str(exc.detail)}},
+    )
 
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    # Error shape per Section 8: {"error": {"code": "string", "message": "user-safe text"}}
     return JSONResponse(
         status_code=500,
-        content={"error": {"code": "internal_error", "message": "Something went wrong on our side. Please try again."}},
+        content={
+            "error": {
+                "code": "internal_error",
+                "message": "Something went wrong on our side. Please try again.",
+            }
+        },
     )
