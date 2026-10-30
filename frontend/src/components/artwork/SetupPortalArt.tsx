@@ -82,3 +82,4 @@ export function SetupPortalArt() {
     </svg>
   );
 }
+

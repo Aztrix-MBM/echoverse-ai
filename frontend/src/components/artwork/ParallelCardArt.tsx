@@ -66,3 +66,4 @@ export function ParallelCardArt() {
     </svg>
   );
 }
+

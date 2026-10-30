@@ -35,36 +35,131 @@ body {
   font-family: var(--font-serif);
 }
 
-/* Glassmorphism Styles matching Mockup */
-.glass-pill {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 8px 32px 0 rgba(112, 93, 145, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.glass-card {
-  background: rgba(255, 255, 255, 0.62);
+/* Claymorphism & Neumorphic Surfaces matching Reference UI Board */
+.clay-surface {
+  background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 20px 50px -10px rgba(110, 89, 140, 0.15), inset 0 1px 1px rgba(255, 255, 255, 1);
+  box-shadow: 
+    0 20px 40px -15px rgba(116, 93, 240, 0.12),
+    0 10px 25px -5px rgba(232, 134, 86, 0.08),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.03);
 }
 
-.glass-input {
-  background: rgba(255, 255, 255, 0.6);
+.clay-pill {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 
+    0 8px 24px -4px rgba(112, 93, 145, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.clay-card-past {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(254, 240, 233, 0.85) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 20px 45px -10px rgba(232, 134, 86, 0.22),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(232, 134, 86, 0.08);
+}
+
+.clay-card-parallel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(243, 238, 254, 0.90) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 
+    0 25px 50px -10px rgba(116, 93, 240, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(116, 93, 240, 0.10);
+}
+
+.clay-card-future {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(235, 247, 253, 0.85) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 20px 45px -10px rgba(56, 182, 219, 0.22),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(56, 182, 219, 0.08);
+}
+
+.clay-pill-dark {
+  background: #1b1625;
+  color: #ffffff;
+  box-shadow: 
+    0 12px 28px -6px rgba(27, 22, 37, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.clay-circle-btn {
+  background: #ffffff;
+  box-shadow: 
+    0 8px 20px -3px rgba(112, 93, 145, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.04);
+}
+
+.clay-input {
+  background: rgba(255, 255, 255, 0.70);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.03),
+    0 2px 6px rgba(255, 255, 255, 0.8);
 }
 
-.glass-input:focus {
-  background: rgba(255, 255, 255, 0.92);
+.clay-input:focus {
+  background: rgba(255, 255, 255, 0.95);
   border-color: #745df0;
-  box-shadow: 0 0 0 3px rgba(116, 93, 240, 0.18);
+  box-shadow: 
+    0 0 0 3px rgba(116, 93, 240, 0.18),
+    inset 0 1px 2px rgba(0, 0, 0, 0.02);
   outline: none;
+}
+
+/* Legacy alias mappings for backwards compatibility */
+.glass-pill {
+  @apply clay-pill;
+}
+.glass-card {
+  @apply clay-surface;
+}
+.glass-input {
+  @apply clay-input;
+}
+
+/* Subtle Ambient Animations */
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.02);
+  }
+}
+
+@keyframes gentle-pulse {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.animate-ambient-float {
+  animation: ambient-float 8s ease-in-out infinite;
+}
+
+.animate-gentle-pulse {
+  animation: gentle-pulse 6s ease-in-out infinite;
 }
 
 :focus-visible {

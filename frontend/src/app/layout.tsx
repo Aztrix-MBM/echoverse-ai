@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { PrototypeNav } from "@/components/PrototypeNav";
 
 export const metadata: Metadata = {
   title: "EchoVerse — Every Choice Creates an Echo",
@@ -24,7 +23,6 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-[100dvh] antialiased selection:bg-[#745df0]/20 selection:text-[#1e1927]">
-        <PrototypeNav />
         {children}
       </body>
     </html>

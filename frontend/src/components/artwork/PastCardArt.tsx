@@ -51,3 +51,4 @@ export function PastCardArt() {
     </svg>
   );
 }
+
