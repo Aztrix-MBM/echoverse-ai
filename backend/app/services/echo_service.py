@@ -16,6 +16,7 @@ from app.schemas.echo import EchoSchema
 from app.providers.base import LLMProvider, Message, LLMProviderError
 from app.providers import get_llm_provider
 from app.prompts.echo import ECHO_SYSTEM_PROMPT, build_echo_prompt
+from app.services.safety_service import SafetyService
 
 logger = logging.getLogger(__name__)
 
@@ -52,10 +53,17 @@ echo_rate_limiter = EchoRateLimiter()
 class EchoServiceException(Exception):
     """Exception raised for business and generation errors in EchoService."""
 
-    def __init__(self, code: str, message: str, status_code: int = 400):
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        status_code: int = 400,
+        helpline: Optional[str] = None,
+    ):
         self.code = code
         self.message = message
         self.status_code = status_code
+        self.helpline = helpline
         super().__init__(message)
 
 
@@ -90,6 +98,7 @@ class EchoService:
         and raises a safe error on second failure (never fabricates an Echo).
         Persists newly created Echoes and returns existing ones without adding duplicates.
         Enforces 5 Echo generations per session per hour rate limit.
+        Safety check: blocks Echo generation if distress or crisis flag was triggered.
         """
         if provider is None:
             provider = get_llm_provider()
@@ -100,6 +109,28 @@ class EchoService:
                 code="session_not_found",
                 message="This reality has faded. Start a new one.",
                 status_code=404,
+            )
+
+        # Load messages (all messages in this session)
+        all_messages = (
+            db.query(MessageModel)
+            .filter(MessageModel.session_id == session_id)
+            .order_by(MessageModel.created_at.asc())
+            .all()
+        )
+
+        # Safety rule: If a conversation contains crisis or distress signals, generating an AI personality
+        # reflection or self-concept summary is withheld to avoid exacerbating psychological vulnerability
+        # or misinterpreting acute distress. Instead, the user is directly guided to human crisis support resources.
+        has_safety_flag = any(
+            m.safety_flag in ("crisis", "distress") for m in all_messages
+        )
+        if has_safety_flag:
+            raise EchoServiceException(
+                code="echo_not_available_after_safety_flag",
+                message="An Echo cannot be generated for this conversation. Support resources are available below.",
+                status_code=409,
+                helpline=SafetyService.get_helpline_block(),
             )
 
         # Return existing Echo row if already generated for this session
@@ -116,14 +147,6 @@ class EchoService:
                 alternate_revealed=existing_echo.alternate_revealed,
                 takeaway=existing_echo.takeaway,
             )
-
-        # Load messages (user messages only plus timeline)
-        all_messages = (
-            db.query(MessageModel)
-            .filter(MessageModel.session_id == session_id)
-            .order_by(MessageModel.created_at.asc())
-            .all()
-        )
 
         user_messages: List[str] = [
             m.content for m in all_messages if m.role == "user" and m.content and m.content.strip()

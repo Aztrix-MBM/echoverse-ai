@@ -67,9 +67,12 @@ async def generate_echo_endpoint(
             takeaway=echo_result.takeaway,
         )
     except EchoServiceException as exc:
+        detail = {"code": exc.code, "message": exc.message}
+        if exc.helpline:
+            detail["helpline"] = exc.helpline
         raise HTTPException(
             status_code=exc.status_code,
-            detail={"code": exc.code, "message": exc.message},
+            detail=detail,
         )
     except Exception as exc:
         logger.error("Unexpected error in /api/echo: %s", type(exc).__name__)
