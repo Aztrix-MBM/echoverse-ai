@@ -8,6 +8,7 @@ import app.models.message
 from app.api.health import router as health_router
 from app.api.sessions import router as sessions_router
 from app.api.chat import router as chat_router
+from app.api.echo import router as echo_router
 
 settings = get_settings()
 
@@ -34,6 +35,7 @@ app.add_middleware(
 app.include_router(health_router, prefix="/api", tags=["Health"])
 app.include_router(sessions_router, prefix="/api", tags=["Sessions"])
 app.include_router(chat_router, prefix="/api", tags=["Chat"])
+app.include_router(echo_router, prefix="/api", tags=["Echo"])
 
 
 @app.exception_handler(HTTPException)
