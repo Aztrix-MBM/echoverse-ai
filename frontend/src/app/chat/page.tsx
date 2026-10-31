@@ -20,6 +20,8 @@ import {
   Mic,
   MessageSquare,
   Bookmark,
+  ShieldCheck,
+  Heart,
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
@@ -46,6 +48,26 @@ function ChatTerminalContent() {
   const [chatError, setChatError] = useState<string | null>(null);
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [safetyBanner, setSafetyBanner] = useState<{
+    flag: "distress" | "crisis";
+    helpline: string;
+  } | null>(null);
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [currentTime, setCurrentTime] = useState<number>(Date.now());
+
+  const isLocked = lockedUntil !== null && currentTime < lockedUntil;
+
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      setCurrentTime(now);
+      if (now >= lockedUntil) {
+        setLockedUntil(null);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lockedUntil]);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -71,6 +93,16 @@ function ChatTerminalContent() {
     }
 
     async function loadSession() {
+      if (typeof window !== "undefined") {
+        const storedLock = sessionStorage.getItem(`echoverse_lock_${sessionId}`);
+        if (storedLock) {
+          const lockTime = parseInt(storedLock, 10);
+          if (lockTime > Date.now()) {
+            setLockedUntil(lockTime);
+          }
+        }
+      }
+
       try {
         const sessionData = await api.getSession(sessionId!);
         setSession(sessionData);
@@ -114,7 +146,7 @@ function ChatTerminalContent() {
   const handleSendMessage = async (textToSend?: string) => {
     const text = textToSend || input;
     const trimmed = text.trim();
-    if (!trimmed || isTyping) return;
+    if (!trimmed || isTyping || isLocked) return;
 
     setChatError(null);
     setLastFailedMessage(null);
@@ -134,6 +166,16 @@ function ChatTerminalContent() {
       try {
         let streamBuffer = "";
         await api.streamChat(sessionId, trimmed, {
+          onSafety: (data) => {
+            setSafetyBanner(data);
+            if (data.flag === "crisis") {
+              const lockUntil = Date.now() + 2 * 60 * 1000;
+              setLockedUntil(lockUntil);
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem(`echoverse_lock_${sessionId}`, String(lockUntil));
+              }
+            }
+          },
           onToken: (token: string) => {
             streamBuffer += token;
           },
@@ -485,6 +527,32 @@ function ChatTerminalContent() {
             </div>
           )}
 
+          {/* Safety & Crisis Helpline Banner (Spec 7.2) */}
+          {safetyBanner && (
+            <div className="px-4 pb-2">
+              <div className="mx-auto max-w-2xl rounded-2xl border border-rose-500/30 bg-rose-950/40 p-4 text-xs text-rose-100 shadow-xl backdrop-blur-md">
+                <div className="flex items-center gap-2 font-semibold text-rose-300 pb-2 border-b border-rose-500/20">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Support & Crisis Resources</span>
+                </div>
+                <div className="mt-2.5 whitespace-pre-line leading-relaxed text-slate-200">
+                  {safetyBanner.helpline}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Locked Input Notice (Spec 7.2: Lock input for 2 minutes, visible countdown-free notice) */}
+          {isLocked && (
+            <div className="px-4 pb-2">
+              <div className="mx-auto max-w-2xl rounded-2xl border border-amber-500/30 bg-amber-950/40 px-4 py-2.5 text-center text-xs text-amber-200">
+                <span>
+                  Input is paused for your well-being. Take a quiet breath or reach out to the resources above. Reflection will reopen shortly.
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Suggested Quick Prompt Chips */}
           <div className="px-4 pb-2">
             <div className="mx-auto flex max-w-2xl gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -492,8 +560,13 @@ function ChatTerminalContent() {
                 <button
                   key={idx}
                   type="button"
+                  disabled={isLocked}
                   onClick={() => handleSendMessage(q)}
-                  className="flex-shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] text-slate-300 hover:text-white hover:bg-white/10 hover:border-purple-500/30 transition-all"
+                  className={`flex-shrink-0 rounded-full border border-white/10 px-3 py-1 text-[11px] transition-all ${
+                    isLocked
+                      ? "bg-white/5 text-slate-600 cursor-not-allowed"
+                      : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 hover:border-purple-500/30 cursor-pointer"
+                  }`}
                 >
                   {q}
                 </button>
@@ -514,32 +587,34 @@ function ChatTerminalContent() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask your alternate self anything..."
-                disabled={isTyping}
-                className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                placeholder={isLocked ? "Input paused for your well-being..." : "Ask your alternate self anything..."}
+                disabled={isTyping || isLocked}
+                className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none disabled:cursor-not-allowed"
               />
 
               <div className="flex items-center gap-1.5 text-slate-400">
                 <button
                   type="button"
-                  className="rounded-full p-1.5 hover:bg-white/10 hover:text-white transition-colors"
+                  disabled={isLocked}
+                  className="rounded-full p-1.5 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Attach file"
                 >
                   <Paperclip className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  className="rounded-full p-1.5 hover:bg-white/10 hover:text-white transition-colors"
+                  disabled={isLocked}
+                  className="rounded-full p-1.5 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Voice input"
                 >
                   <Mic className="h-4 w-4" />
                 </button>
                 <button
                   type="submit"
-                  disabled={!input.trim() || isTyping}
+                  disabled={!input.trim() || isTyping || isLocked}
                   className={`flex h-8 w-8 items-center justify-center rounded-full transition-all ${
-                    input.trim() && !isTyping
-                      ? "bg-purple-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)] hover:scale-105 active:scale-95"
+                    input.trim() && !isTyping && !isLocked
+                      ? "bg-purple-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)] hover:scale-105 active:scale-95 cursor-pointer"
                       : "bg-white/10 text-slate-600 cursor-not-allowed"
                   }`}
                 >

@@ -65,10 +65,16 @@ export interface EchoResponse {
   takeaway: string;
 }
 
+export interface SafetyEventData {
+  flag: "distress" | "crisis";
+  helpline: string;
+}
+
 export interface ChatStreamCallbacks {
   onToken: (text: string) => void;
   onDone: (messageId: string) => void;
   onError: (error: ApiError) => void;
+  onSafety?: (data: SafetyEventData) => void;
 }
 
 async function request<T>(
@@ -199,6 +205,11 @@ export const api = {
               const data = JSON.parse(dataText);
               if (eventName === "token") {
                 callbacks.onToken(data.text || "");
+              } else if (eventName === "safety") {
+                callbacks.onSafety?.({
+                  flag: data.flag,
+                  helpline: data.helpline || "",
+                });
               } else if (eventName === "done") {
                 callbacks.onDone(data.message_id || "");
               } else if (eventName === "error") {
