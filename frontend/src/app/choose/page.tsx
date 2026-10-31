@@ -9,12 +9,11 @@ import {
   Hourglass,
   Orbit,
   Compass,
-  Sparkles,
-  Layers,
-  Zap,
+  Lock,
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
+import { FLAGS } from "@/lib/flags";
 
 export default function ChooseDimensionPage() {
   const router = useRouter();
@@ -23,15 +22,20 @@ export default function ChooseDimensionPage() {
     {
       id: "past",
       title: "Past",
-      badge: "Memory Echoes",
+      badge: FLAGS.ENABLE_PAST_FUTURE ? "Memory Echoes" : "Coming soon",
       description: "Revisit your journey, re-examine past forks in the road, and understand how far you've come.",
       icon: <Hourglass className="h-6 w-6 text-amber-400" />,
       themeColor: "#f59e0b",
-      glowBorder: "hover:border-amber-500/50 hover:shadow-[0_0_35px_rgba(245,158,11,0.3)]",
+      glowBorder: FLAGS.ENABLE_PAST_FUTURE
+        ? "hover:border-amber-500/50 hover:shadow-[0_0_35px_rgba(245,158,11,0.3)] cursor-pointer"
+        : "opacity-60 cursor-not-allowed border-white/5",
       badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-      btnClass: "bg-amber-500 text-black hover:bg-amber-400",
+      btnClass: FLAGS.ENABLE_PAST_FUTURE
+        ? "bg-amber-500 text-black hover:bg-amber-400"
+        : "bg-white/5 border border-white/10 text-slate-500",
       tags: ["Early Decisions", "First Pivots", "Lessons Learned"],
       href: "/setup?dimension=past",
+      isAvailable: FLAGS.ENABLE_PAST_FUTURE,
     },
     {
       id: "parallel",
@@ -40,25 +44,31 @@ export default function ChooseDimensionPage() {
       description: "Explore the reality where you chose the other direction. Speak with the you who lived that alternative life.",
       icon: <Orbit className="h-6 w-6 text-purple-400" />,
       themeColor: "#8b5cf6",
-      glowBorder: "hover:border-purple-500/60 hover:shadow-[0_0_45px_rgba(139,92,246,0.4)] border-purple-500/40 shadow-[0_0_25px_rgba(139,92,246,0.2)] md:-translate-y-3",
+      glowBorder: "hover:border-purple-500/60 hover:shadow-[0_0_45px_rgba(139,92,246,0.4)] border-purple-500/40 shadow-[0_0_25px_rgba(139,92,246,0.2)] md:-translate-y-3 cursor-pointer",
       badgeColor: "bg-purple-500/15 text-purple-300 border-purple-500/40",
-      btnClass: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:brightness-110",
+      btnClass: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:brightness-110 shadow-lg shadow-purple-600/30",
       tags: ["Alternate Careers", "Unlived Passions", "Pivotal Choices"],
       href: "/setup?dimension=parallel",
       isHero: true,
+      isAvailable: true,
     },
     {
       id: "future",
       title: "Future",
-      badge: "Horizon Projection",
+      badge: FLAGS.ENABLE_PAST_FUTURE ? "Horizon Projection" : "Coming soon",
       description: "Meet a prospective version of you from a decade ahead. Gain grounding perspectives on where your current choices lead.",
       icon: <Compass className="h-6 w-6 text-cyan-400" />,
       themeColor: "#06b6d4",
-      glowBorder: "hover:border-cyan-500/50 hover:shadow-[0_0_35px_rgba(6,182,212,0.3)]",
+      glowBorder: FLAGS.ENABLE_PAST_FUTURE
+        ? "hover:border-cyan-500/50 hover:shadow-[0_0_35px_rgba(6,182,212,0.3)] cursor-pointer"
+        : "opacity-60 cursor-not-allowed border-white/5",
       badgeColor: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
-      btnClass: "bg-cyan-500 text-black hover:bg-cyan-400",
-      tags: ["Long-term Vision", "Compounding Gains", "Foresight Advice"],
+      btnClass: FLAGS.ENABLE_PAST_FUTURE
+        ? "bg-cyan-500 text-black hover:bg-cyan-400"
+        : "bg-white/5 border border-white/10 text-slate-500",
+      tags: ["Long-term Vision", "Compounding Gains", "Foresight Perspectives"],
       href: "/setup?dimension=future",
+      isAvailable: FLAGS.ENABLE_PAST_FUTURE,
     },
   ];
 
@@ -93,8 +103,12 @@ export default function ChooseDimensionPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: idx * 0.15 }}
-              onClick={() => router.push(dim.href)}
-              className={`glass-panel group relative flex flex-col justify-between rounded-[36px] p-6 sm:p-8 cursor-pointer transition-all duration-300 ${dim.glowBorder}`}
+              onClick={() => {
+                if (dim.isAvailable) {
+                  router.push(dim.href);
+                }
+              }}
+              className={`glass-panel group relative flex flex-col justify-between rounded-[36px] p-6 sm:p-8 transition-all duration-300 ${dim.glowBorder}`}
             >
               <div>
                 {/* Top Badge & Icon */}
@@ -103,14 +117,15 @@ export default function ChooseDimensionPage() {
                     {dim.badge}
                   </span>
 
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 shadow-inner group-hover:scale-110 transition-transform">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 shadow-inner group-hover:scale-105 transition-transform">
                     {dim.icon}
                   </div>
                 </div>
 
                 {/* Title */}
-                <h3 className="font-display mt-6 text-2xl sm:text-3xl font-bold text-white group-hover:text-purple-300 transition-colors">
-                  {dim.title}
+                <h3 className="font-display mt-6 text-2xl sm:text-3xl font-bold text-white group-hover:text-purple-300 transition-colors flex items-center justify-between">
+                  <span>{dim.title}</span>
+                  {!dim.isAvailable && <Lock className="h-4 w-4 text-slate-500" />}
                 </h3>
 
                 {/* Description */}
@@ -136,8 +151,16 @@ export default function ChooseDimensionPage() {
                 <div
                   className={`flex w-full items-center justify-between rounded-full py-2.5 px-4 text-xs font-semibold shadow-md transition-all ${dim.btnClass}`}
                 >
-                  <span>Calibrate {dim.title} Reality</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <span>
+                    {dim.isAvailable
+                      ? `Calibrate ${dim.title} Reality`
+                      : "Coming soon"}
+                  </span>
+                  {dim.isAvailable ? (
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  ) : (
+                    <span className="text-[10px] text-slate-500 font-mono">Phase 2</span>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -147,7 +170,7 @@ export default function ChooseDimensionPage() {
         {/* Bottom Context Guidance */}
         <div className="mt-14 max-w-lg text-center">
           <p className="text-xs text-slate-500">
-            Each dimension is calibrated using grounded psychological traits and counterfactual branching. You can explore multiple realities at any time.
+            Parallel dimension is available for MVP. Past and Future dimensions are scheduled for Phase 2.
           </p>
         </div>
       </main>
