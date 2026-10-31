@@ -1,0 +1,15 @@
+from app.safety.terms import (
+    CRISIS_TERMS_EN,
+    CRISIS_TERMS_TA,
+    DISTRESS_TERMS_EN,
+    DISTRESS_TERMS_TA,
+    HELPLINE_BLOCK,
+)
+
+__all__ = [
+    "CRISIS_TERMS_EN",
+    "CRISIS_TERMS_TA",
+    "DISTRESS_TERMS_EN",
+    "DISTRESS_TERMS_TA",
+    "HELPLINE_BLOCK",
+]
