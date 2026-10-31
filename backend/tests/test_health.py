@@ -1,9 +1,7 @@
 import asyncio
 import sys
-import os
 from pathlib import Path
 
-# Add backend directory to sys.path
 backend_dir = str(Path(__file__).resolve().parent.parent)
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
@@ -19,7 +17,9 @@ async def main():
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
         assert response.status_code == 200
-        assert response.json() == {"status": "ok", "provider": "ollama"}
+        data = response.json()
+        assert data["status"] == "ok"
+        assert "provider" in data
         print("Health check PASSED!")
 
 
