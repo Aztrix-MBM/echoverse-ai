@@ -187,91 +187,176 @@ function ChatTerminalContent() {
     <div className="relative mx-auto flex h-[100dvh] w-full max-w-7xl flex-col overflow-hidden pt-20 pb-4 px-3 sm:px-6">
       {/* Main Conversation Glass Shell */}
       <div className="glass-panel relative flex h-full w-full flex-row overflow-hidden rounded-[36px] border border-white/15 shadow-2xl">
-        {/* Left Sidebar: "Your Realities" (Desktop) */}
-        <aside className="hidden w-72 flex-col justify-between border-r border-white/10 bg-[#090812]/80 p-5 md:flex">
-          <div>
+        {/* Left Sidebar: Single-Reality Panel (Desktop) */}
+        <aside className="hidden w-80 flex-col justify-between border-r border-white/10 bg-[#090812]/90 p-5 md:flex">
+          <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.5)]">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)]">
                   <Orbit className="h-4 w-4" />
                 </div>
-                <h3 className="font-display text-sm font-bold text-white">
-                  Realities
-                </h3>
+                <div>
+                  <h3 className="font-display text-sm font-bold text-white">
+                    Active Reality
+                  </h3>
+                  <span className="text-[10px] text-purple-300 font-medium">
+                    Parallel Dimension
+                  </span>
+                </div>
               </div>
-              <span className="text-[10px] text-slate-500 font-mono">5 SAVED</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-mono text-slate-300">
+                Turn {messages.filter((m) => m.role === "user").length}/40
+              </span>
             </div>
 
-            {/* + New Conversation */}
-            <Link
-              href="/choose"
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 py-2.5 text-xs font-semibold text-white shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:brightness-110 transition-all hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>New Divergence</span>
-            </Link>
+            {/* Decision Block */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-300 block">
+                The Explored Decision
+              </span>
+              <p className="text-xs leading-relaxed text-slate-200 font-medium">
+                &ldquo;{session?.timeline_preview?.decision || session?.decision || "What if I took an alternate path?"}&rdquo;
+              </p>
+            </div>
 
-            {/* Recent Realities List */}
-            <div className="mt-6 space-y-2">
-              <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-2.5 border border-purple-500/30 shadow-[0_0_15px_rgba(139,92,246,0.2)]">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-500/20 text-purple-300">
-                  <Orbit className="h-4 w-4" />
+            {/* Timeline Coordinates */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                Counterfactual Timeline
+              </span>
+              <div className="space-y-2 text-xs">
+                <div>
+                  <span className="text-[10px] text-slate-400 block">Alternate Trajectory:</span>
+                  <span className="text-slate-200 font-medium">
+                    {session?.timeline_preview?.career || "Independent alternate practice"}
+                  </span>
                 </div>
-                <div className="flex-1 overflow-hidden">
-                  <p className="truncate text-xs font-semibold text-white">Parallel You</p>
-                  <span className="text-[10px] text-purple-300 font-medium">Active · Today</span>
+                <div>
+                  <span className="text-[10px] text-slate-400 block">Setting:</span>
+                  <span className="text-slate-200 font-medium">
+                    {session?.timeline_preview?.city_or_setting || "Alternate setting"}
+                  </span>
                 </div>
               </div>
+            </div>
 
-              <div className="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-white/5 transition-colors cursor-pointer text-slate-400 hover:text-white">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/10 text-amber-400">
-                  <Hourglass className="h-4 w-4" />
-                </div>
-                <div className="flex-1 overflow-hidden">
-                  <p className="truncate text-xs font-medium text-slate-200">What if I chose Design?</p>
-                  <span className="text-[10px] text-slate-500">Dec 9</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-white/5 transition-colors cursor-pointer text-slate-400 hover:text-white">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-400">
-                  <Compass className="h-4 w-4" />
-                </div>
-                <div className="flex-1 overflow-hidden">
-                  <p className="truncate text-xs font-medium text-slate-200">Future Self · 2035</p>
-                  <span className="text-[10px] text-slate-500">Dec 8</span>
-                </div>
-              </div>
+            {/* Session Privacy Note */}
+            <div className="rounded-xl bg-purple-500/5 border border-purple-500/20 p-3">
+              <p className="text-[11px] leading-relaxed text-purple-200/80">
+                Anonymous session. Your conversation and reality coordinates remain private to this device.
+              </p>
             </div>
           </div>
 
-          {/* Bottom Fast Travel */}
-          <div className="border-t border-white/10 pt-3 space-y-2">
+          {/* Bottom Actions */}
+          <div className="border-t border-white/10 pt-4 space-y-2.5">
             <Link
               href="/echo"
-              className="flex w-full items-center justify-center gap-1.5 rounded-full bg-white/5 py-2 text-[11px] font-semibold text-purple-300 hover:bg-white/10 border border-white/10 transition-colors"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 py-2.5 text-xs font-semibold text-white shadow-[0_0_20px_rgba(139,92,246,0.35)] hover:brightness-110 transition-all"
             >
-              <Sparkles className="h-3 w-3" />
-              <span>Synthesize Echo Summary</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Synthesize Echo Reflection</span>
             </Link>
+
             <Link
-              href="/timeline"
-              className="flex w-full items-center justify-center gap-1.5 rounded-full bg-white/5 py-2 text-[11px] font-semibold text-slate-300 hover:bg-white/10 border border-white/10 transition-colors"
+              href="/choose"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              <GitBranch className="h-3 w-3 text-cyan-400" />
-              <span>Explore Timeline Map</span>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Explore New Reality</span>
             </Link>
+
             <button
               type="button"
               onClick={() => setDeleteModalOpen(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 py-1.5 text-[11px] font-medium text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+              className="flex w-full items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 py-2 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
             >
-              <Trash2 className="h-3 w-3" />
-              <span>Delete Reality Data</span>
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Delete Reality</span>
             </button>
           </div>
         </aside>
+
+        {/* Mobile Single-Reality Drawer */}
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-40 flex bg-black/70 backdrop-blur-md md:hidden">
+            <div className="flex h-full w-80 max-w-[85vw] flex-col justify-between border-r border-white/15 bg-[#090812] p-5 shadow-2xl">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Orbit className="h-4 w-4 text-purple-400" />
+                    <h3 className="font-display text-sm font-bold text-white">
+                      Active Reality
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(false)}
+                    className="rounded-full p-1 text-slate-400 hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-1.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-300 block">
+                    Your Explored Choice
+                  </span>
+                  <p className="text-xs text-slate-200">
+                    &ldquo;{session?.timeline_preview?.decision || session?.decision || "Your explored decision"}&rdquo;
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2 text-xs">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Alternate Trajectory:</span>
+                    <span className="text-slate-200 font-medium">
+                      {session?.timeline_preview?.career || "Independent alternate practice"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Setting:</span>
+                    <span className="text-slate-200 font-medium">
+                      {session?.timeline_preview?.city_or_setting || "Alternate setting"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-white/10 pt-4 space-y-2">
+                <Link
+                  href="/echo"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-purple-600 py-2.5 text-xs font-semibold text-white shadow-lg"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Synthesize Echo</span>
+                </Link>
+                <Link
+                  href="/choose"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 py-2 text-xs font-medium text-slate-300"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>New Reality</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                    setDeleteModalOpen(true);
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 py-2 text-xs font-medium text-red-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Delete Reality</span>
+                </button>
+              </div>
+            </div>
+            <div className="flex-1" onClick={() => setSidebarOpen(false)} />
+          </div>
+        )}
 
         {/* Center Chat Area */}
         <div className="relative flex flex-1 flex-col justify-between overflow-hidden bg-[#07060c]/60">
@@ -308,15 +393,8 @@ function ChatTerminalContent() {
             {/* Quick Actions */}
             <div className="flex items-center gap-2">
               <Link
-                href="/timeline"
-                className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300 hover:text-white hover:bg-white/10 transition-all"
-              >
-                <GitBranch className="h-3 w-3 text-cyan-400" />
-                <span>Timeline</span>
-              </Link>
-              <Link
                 href="/echo"
-                className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-3 py-1 text-xs font-semibold text-white shadow-[0_0_15px_rgba(139,92,246,0.4)] hover:brightness-110 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_0_15px_rgba(139,92,246,0.4)] hover:brightness-110 transition-all"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>Your Echo</span>
