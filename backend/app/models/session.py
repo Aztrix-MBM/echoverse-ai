@@ -27,4 +27,5 @@ class SessionModel(Base):
     turn_count = Column(Integer, default=0, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     expires_at = Column(DateTime(timezone=True), default=default_expiry, nullable=False)
+    locked_until = Column(DateTime(timezone=True), nullable=True)
 

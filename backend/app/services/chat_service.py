@@ -1,7 +1,7 @@
 import json
 import uuid
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import AsyncIterator, List
 from sqlalchemy.orm import Session
 from app.models.session import SessionModel
@@ -113,6 +113,9 @@ class ChatService:
 
         # For crisis: do not call the LLM for a persona reply. Return the grounded EchoVerse-voice reply from spec 7.2 only.
         if safety_flag == "crisis":
+            session_row.locked_until = datetime.now(timezone.utc) + timedelta(minutes=2)
+            db.commit()
+
             crisis_reply = SafetyService.get_crisis_reply()
             words = crisis_reply.split(" ")
             for i, word in enumerate(words):

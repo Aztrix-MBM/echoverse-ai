@@ -47,6 +47,24 @@ def get_active_session(session_id: str, db: Session) -> SessionModel:
 async def chat_stream(request: ChatRequest, db: Session = Depends(get_db)):
     session_row = get_active_session(request.session_id, db)
 
+    # Crisis lock check (Spec 7.2 & Phase 2 Item 0)
+    if session_row.locked_until:
+        locked_until = session_row.locked_until
+        if locked_until.tzinfo is None:
+            locked_until = locked_until.replace(tzinfo=timezone.utc)
+        now = datetime.now(timezone.utc)
+        if now < locked_until:
+            remaining_seconds = int((locked_until - now).total_seconds())
+            raise HTTPException(
+                status_code=status.HTTP_423_LOCKED,
+                detail={
+                    "code": "input_locked",
+                    "message": "Input is paused for your safety. Please reach out to the resources provided.",
+                    "remaining_seconds": remaining_seconds,
+                    "locked_until": locked_until.isoformat(),
+                },
+            )
+
     # Turn limit check (Section 8)
     if session_row.turn_count >= 40:
         raise HTTPException(
