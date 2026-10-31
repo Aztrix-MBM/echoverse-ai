@@ -301,7 +301,6 @@ function ChatTerminalContent() {
 
               <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.6)]">
                 <Orbit className="h-4 w-4" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#0d0b17]" />
               </div>
 
               <div>
@@ -309,9 +308,8 @@ function ChatTerminalContent() {
                   <h2 className="font-display text-sm font-bold text-white">
                     {session?.timeline_preview?.career ? "Parallel You" : "Parallel You · Creative Director"}
                   </h2>
-                  <span className="text-[10px] font-medium text-emerald-400 flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Synchronized
+                  <span className="text-[10px] font-medium text-purple-300/80">
+                    Connected to alternate timeline
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-400">
