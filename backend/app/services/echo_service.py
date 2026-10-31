@@ -1,12 +1,14 @@
 import json
 import logging
 import re
+import uuid
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from pydantic import ValidationError
 
 from app.models.session import SessionModel
 from app.models.message import MessageModel
+from app.models.echo import EchoModel
 from app.schemas.echo import EchoSchema
 from app.providers.base import LLMProvider, Message, LLMProviderError
 from app.providers import get_llm_provider
@@ -54,6 +56,7 @@ class EchoService:
         Loads session and user messages, calls LLMProvider to generate an Echo reflection,
         validates with EchoSchema, retries exactly once on invalid JSON/schema failure,
         and raises a safe error on second failure (never fabricates an Echo).
+        Persists newly created Echoes and returns existing ones without adding duplicates.
         """
         if provider is None:
             provider = get_llm_provider()
@@ -64,6 +67,21 @@ class EchoService:
                 code="session_not_found",
                 message="This reality has faded. Start a new one.",
                 status_code=404,
+            )
+
+        # Return existing Echo row if already generated for this session
+        existing_echo = (
+            db.query(EchoModel)
+            .filter(EchoModel.session_id == session_id)
+            .first()
+        )
+        if existing_echo:
+            return EchoSchema(
+                title=existing_echo.title,
+                body=existing_echo.body,
+                explored=existing_echo.explored,
+                alternate_revealed=existing_echo.alternate_revealed,
+                takeaway=existing_echo.takeaway,
             )
 
         # Load messages (user messages only plus timeline)
@@ -95,25 +113,43 @@ class EchoService:
         ]
 
         # Attempt 1: Call LLM
+        echo_result: Optional[EchoSchema] = None
         try:
             raw_output = await provider.complete(messages, max_tokens=500, temperature=0.7)
             clean_output = cls._clean_json_str(raw_output)
             data = json.loads(clean_output)
-            return EchoSchema.model_validate(data)
+            echo_result = EchoSchema.model_validate(data)
         except (json.JSONDecodeError, ValidationError, LLMProviderError, Exception) as exc:
             logger.warning("First attempt at Echo generation failed: %s. Retrying once.", type(exc).__name__)
 
-        # Attempt 2: Retry once with the same prompt
-        try:
-            raw_retry = await provider.complete(messages, max_tokens=500, temperature=0.7)
-            clean_retry = cls._clean_json_str(raw_retry)
-            data = json.loads(clean_retry)
-            return EchoSchema.model_validate(data)
-        except (json.JSONDecodeError, ValidationError, LLMProviderError, Exception) as exc:
-            logger.error("Second attempt at Echo generation failed: %s. Raising safe error.", type(exc).__name__)
-            # On second failure: raise safe error. Do NOT return a fabricated Echo.
-            raise EchoServiceException(
-                code="echo_generation_failed",
-                message="Something went wrong on our side. Please try again.",
-                status_code=502,
-            )
+        # Attempt 2: Retry once with the same prompt if attempt 1 failed
+        if echo_result is None:
+            try:
+                raw_retry = await provider.complete(messages, max_tokens=500, temperature=0.7)
+                clean_retry = cls._clean_json_str(raw_retry)
+                data = json.loads(clean_retry)
+                echo_result = EchoSchema.model_validate(data)
+            except (json.JSONDecodeError, ValidationError, LLMProviderError, Exception) as exc:
+                logger.error("Second attempt at Echo generation failed: %s. Raising safe error.", type(exc).__name__)
+                # On second failure: raise safe error. Do NOT return a fabricated Echo.
+                raise EchoServiceException(
+                    code="echo_generation_failed",
+                    message="Something went wrong on our side. Please try again.",
+                    status_code=502,
+                )
+
+        # Persist the Echo in the echoes table
+        echo_row = EchoModel(
+            id=str(uuid.uuid4()),
+            session_id=session_id,
+            title=echo_result.title,
+            body=echo_result.body,
+            explored=echo_result.explored,
+            alternate_revealed=echo_result.alternate_revealed,
+            takeaway=echo_result.takeaway,
+        )
+        db.add(echo_row)
+        db.commit()
+        db.refresh(echo_row)
+
+        return echo_result

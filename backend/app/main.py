@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.core.database import Base, engine
 import app.models.session
 import app.models.message
+import app.models.echo
 from app.api.health import router as health_router
 from app.api.sessions import router as sessions_router
 from app.api.chat import router as chat_router
