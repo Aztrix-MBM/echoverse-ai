@@ -66,12 +66,44 @@ function EchoContent() {
 
   const handleDownloadText = () => {
     if (!echo) return;
-    const textContent = `EchoVerse Reflection\n\nTitle: ${echo.title}\n\nWhat You Explored:\n${echo.explored}\n\nWhat This Alternate Reality Revealed:\n${echo.alternate_revealed}\n\nCore Reflection:\n${echo.body}\n\nCore Takeaway:\n${echo.takeaway}\n\nGenerated with EchoVerse AI.`;
+    const dateStr = new Date().toISOString().split("T")[0];
+    const textContent = [
+      "========================================",
+      "         ECHOVERSE REFLECTION",
+      "========================================",
+      "",
+      `TITLE: ${echo.title}`,
+      `DATE:  ${dateStr}`,
+      "",
+      "----------------------------------------",
+      "WHAT YOU EXPLORED",
+      "----------------------------------------",
+      echo.explored,
+      "",
+      "----------------------------------------",
+      "WHAT THIS ALTERNATE REALITY REVEALED",
+      "----------------------------------------",
+      echo.alternate_revealed,
+      "",
+      "----------------------------------------",
+      "THE CORE REFLECTION",
+      "----------------------------------------",
+      echo.body,
+      "",
+      "----------------------------------------",
+      "CORE TAKEAWAY",
+      "----------------------------------------",
+      echo.takeaway,
+      "",
+      "========================================",
+      "Generated with EchoVerse (Counterfactual Self-Reflection)",
+    ].join("\n");
+
     const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `echoverse-reflection-${Date.now()}.txt`;
+    link.download = `echoverse-reflection-${dateStr}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
