@@ -26,6 +26,14 @@ class MockStreamingProvider:
                         "Balancing daily autonomy with long-term security in this environment",
                     ],
                 })
+            if "echo" in m.content.lower() or "takeaway" in m.content.lower():
+                return json.dumps({
+                    "title": "Agency and the Courage to Leap",
+                    "body": "When looking across your reflections, a clear pattern emerges around the tension between structured career expectations and personal creative autonomy. In exploring this alternate leap, what stood out was not a desire to abandon discipline, but rather a need for agency in how your time and craft are applied. That underlying drive to build something genuine on your own terms continues to echo through each conversation. How might you bring that same creative agency into your current everyday decisions?",
+                    "explored": "You explored the quiet friction between predictable corporate milestones and the desire for deeper creative self-direction.",
+                    "alternate_revealed": "The alternate timeline showed that autonomy requires building your own structure rather than relying on external guardrails.",
+                    "takeaway": "What is one small way you can claim creative ownership in your current routine today?",
+                })
 
         return "I often think about the tradeoffs of that alternate leap. In this timeline, the pace of work demanded learning to trust my own rhythm. What part of that choice lingers most for you today?"
 
