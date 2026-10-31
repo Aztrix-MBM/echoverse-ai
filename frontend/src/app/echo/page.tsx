@@ -7,22 +7,29 @@ import {
   Compass,
   Sparkles,
   KeyRound,
-  Bookmark,
   Check,
   ArrowRight,
-  Share2,
-  Orbit,
   Download,
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
 
 export default function EchoPage() {
-  const [saved, setSaved] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+  const handleDownloadText = () => {
+    const textContent = `EchoVerse Reflection\n\nTitle: Your Echo Reflection\n\nWhat You Explored:\nYou wanted to understand what your life would look like if you prioritized artistic freedom and independent agency over conventional corporate stability.\n\nKey Insights:\nYou discovered that the friction of creative entrepreneurship isn't lack of talent, but navigating uncertainty without established institutional guardrails.\n\nWhat This Reveals:\nYou are someone who needs psychological safety before launching, but once the runway is set, your capacity for reinvention is virtually limitless.\n\nCore Takeaway:\n"You weren't just asking whether the alternate path was happier. You were asking whether the person you are becoming today is worth the courage it requires. And the answer is — yes."\n\nGenerated with EchoVerse AI.`;
+    const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `echoverse-reflection-${Date.now()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 3000);
   };
 
   return (
@@ -41,18 +48,18 @@ export default function EchoPage() {
 
           <button
             type="button"
-            onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-all"
+            onClick={handleDownloadText}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
           >
-            {saved ? (
+            {downloaded ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-400" />
-                <span className="text-emerald-400 font-semibold">Saved to Profile</span>
+                <span className="text-emerald-400 font-semibold">Downloaded</span>
               </>
             ) : (
               <>
-                <Bookmark className="h-3.5 w-3.5 text-purple-400" />
-                <span>Save Echo Artifact</span>
+                <Download className="h-3.5 w-3.5 text-purple-400" />
+                <span>Download as text</span>
               </>
             )}
           </button>
@@ -67,10 +74,10 @@ export default function EchoPage() {
           </div>
         </div>
 
-        {/* Title & Archetype Pill */}
+        {/* Title & Honest Status Pill */}
         <div className="text-center mt-4 max-w-2xl">
           <span className="inline-block rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1 text-xs font-semibold text-purple-300 mb-3">
-            Persona Synthesis Complete · The Cautious Visionary
+            Reflection Synthesis Complete
           </span>
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-tight">
             Your Echo Reflection
@@ -110,15 +117,15 @@ export default function EchoPage() {
             className="glass-panel glass-panel-hover rounded-[32px] p-6 border border-purple-500/30 shadow-[0_0_25px_rgba(139,92,246,0.15)]"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-500/15 text-purple-300 border border-purple-500/30 shadow-sm">
-                <KeyRound className="h-5 w-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-500/10 text-purple-300 border border-purple-500/20 shadow-sm">
+                <Sparkles className="h-5 w-5" />
               </div>
               <h3 className="font-display text-base font-bold text-white">
-                Key Revelations
+                Key Insights
               </h3>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-slate-300">
-              The conversation proved you don&apos;t fear hard work or financial uncertainty—you fear spending decades building something that doesn&apos;t carry your personal fingerprint.
+              You discovered that the friction of creative entrepreneurship isn&apos;t lack of talent, but navigating uncertainty without established institutional guardrails.
             </p>
           </motion.div>
 
@@ -127,11 +134,11 @@ export default function EchoPage() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="glass-panel glass-panel-hover rounded-[32px] p-6 border border-white/10"
+            className="glass-panel glass-panel-hover rounded-[32px] p-6 border border-cyan-500/20"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-sm">
-                <Sparkles className="h-5 w-5" />
+                <KeyRound className="h-5 w-5" />
               </div>
               <h3 className="font-display text-base font-bold text-white">
                 What This Reveals
@@ -164,11 +171,11 @@ export default function EchoPage() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"
-            onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-8 py-3.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(139,92,246,0.5)] hover:brightness-110 transition-all hover:scale-105 active:scale-95"
+            onClick={handleDownloadText}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-8 py-3.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(139,92,246,0.5)] hover:brightness-110 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
-            <Bookmark className="h-4 w-4" />
-            <span>Save Reflection Artifact</span>
+            <Download className="h-4 w-4" />
+            <span>Download as text (.txt)</span>
           </button>
 
           <Link
