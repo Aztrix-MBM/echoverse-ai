@@ -38,41 +38,22 @@ function ChatTerminalContent() {
   const sessionId = searchParams.get("s");
 
   const [session, setSession] = useState<SessionResponse | null>(null);
-  const [messages, setMessages] = useState<MessageItem[]>([
-    {
-      id: "msg-1",
-      role: "assistant",
-      content:
-        "Hello. I am the version of you who took the creative design and filmmaking leap years ago. I've lived through the doubts, the breakthroughs, and the reality of that choice. What's on your mind?",
-      timestamp: "10:24 AM",
-    },
-    {
-      id: "msg-2",
-      role: "user",
-      content: "What does your daily life look like right now?",
-      timestamp: "10:25 AM",
-    },
-    {
-      id: "msg-3",
-      role: "assistant",
-      content:
-        "In this reality, I work remotely from a studio in Amsterdam. My mornings start with independent project direction, and afternoons are spent collaborating with international creative teams. It wasn't effortless at the beginning—the first 18 months were uncertain—but the autonomy and fulfillment made every sacrifice worthwhile.",
-      timestamp: "10:26 AM",
-    },
-  ]);
-
+  const [messages, setMessages] = useState<MessageItem[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const suggestedQuestions = [
-    "How did you survive the initial fear?",
-    "Do you ever miss the stability of tech?",
-    "What was the single most pivotal breakthrough?",
-    "What advice would you give me today?",
+    "What does your daily routine look like here?",
+    "What unexpected tradeoffs did you discover?",
+    "What do you wonder about the path I took?",
+    "How did this choice shape your priorities?",
   ];
 
   const scrollToBottom = () => {
@@ -84,7 +65,10 @@ function ChatTerminalContent() {
   }, [messages, isTyping]);
 
   useEffect(() => {
-    if (!sessionId) return;
+    if (!sessionId) {
+      setSessionExpired(true);
+      return;
+    }
 
     async function loadSession() {
       try {
@@ -99,12 +83,28 @@ function ChatTerminalContent() {
             content: m.content,
             timestamp: m.created_at
               ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-              : "10:24 AM",
+              : "Just now",
           }));
           setMessages(formatted);
+        } else {
+          const decisionText =
+            sessionData.timeline_preview?.decision || sessionData.decision;
+          setMessages([
+            {
+              id: "welcome-msg",
+              role: "assistant",
+              content: `I am the version of you who took the path: "${decisionText}". I've lived through the uncertainties and the realities of this choice. What's on your mind?`,
+              timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            },
+          ]);
         }
-      } catch {
-        // graceful offline fallback
+      } catch (err: unknown) {
+        const apiErr = err as { code?: string; message?: string };
+        if (apiErr?.code === "session_not_found" || apiErr?.code === "http_404") {
+          setSessionExpired(true);
+        } else {
+          setChatError("The reality connection was interrupted. Try again.");
+        }
       }
     }
 
@@ -115,6 +115,9 @@ function ChatTerminalContent() {
     const text = textToSend || input;
     const trimmed = text.trim();
     if (!trimmed || isTyping) return;
+
+    setChatError(null);
+    setLastFailedMessage(null);
 
     const userMsg: MessageItem = {
       id: `user-${Date.now()}`,
@@ -127,7 +130,7 @@ function ChatTerminalContent() {
     setInput("");
     setIsTyping(true);
 
-    if (sessionId && sessionId !== "demo-session") {
+    if (sessionId) {
       try {
         let streamBuffer = "";
         await api.streamChat(sessionId, trimmed, {
@@ -144,44 +147,28 @@ function ChatTerminalContent() {
             setMessages((prev) => [...prev, assistantMsg]);
             setIsTyping(false);
           },
-          onError: () => {
-            respondSimulated(trimmed);
+          onError: (err) => {
+            setIsTyping(false);
+            setLastFailedMessage(trimmed);
+            if (err?.code === "session_turn_limit") {
+              setChatError("This conversation has reached its limit. Generate your Echo or start a new reality.");
+            } else {
+              setChatError("The reality connection was interrupted. Try again.");
+            }
           },
         });
         return;
       } catch {
-        respondSimulated(trimmed);
+        setIsTyping(false);
+        setLastFailedMessage(trimmed);
+        setChatError("The reality connection was interrupted. Try again.");
         return;
       }
     }
 
-    respondSimulated(trimmed);
-  };
-
-  const respondSimulated = (query: string) => {
-    setTimeout(() => {
-      let reply =
-        "When I look back at where you stand right now, the biggest realization was that fear never disappears—you just learn to take action alongside it. What aspect of this reality do you want to explore next?";
-      if (query.toLowerCase().includes("fear") || query.toLowerCase().includes("scared")) {
-        reply =
-          "The fear of the unknown kept me up for weeks before I committed. But staying in a path solely out of comfort slowly eroded my curiosity. Taking the first unalterable step made the ambiguity manageable.";
-      } else if (query.toLowerCase().includes("stability") || query.toLowerCase().includes("money")) {
-        reply =
-          "In the first year, income dipped by about 35%. I had to cut non-essentials. But by year three, the specialized creative leverage I developed allowed me to exceed my previous salary while working 25 fewer hours a week.";
-      } else if (query.toLowerCase().includes("advice")) {
-        reply =
-          "Build a 6-month safety runway first, but don't wait for total certainty. Total certainty is an illusion. The clarity you want is found on the field, not in contemplation.";
-      }
-
-      const assistantMsg: MessageItem = {
-        id: `assistant-${Date.now()}`,
-        role: "assistant",
-        content: reply,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
-      setIsTyping(false);
-    }, 1200);
+    setIsTyping(false);
+    setLastFailedMessage(trimmed);
+    setChatError("The reality connection was interrupted. Try again.");
   };
 
   const handleDeleteSession = async () => {
@@ -386,6 +373,39 @@ function ChatTerminalContent() {
               <div ref={messagesEndRef} />
             </div>
           </div>
+
+          {/* Session Expired / Not Found Notice */}
+          {sessionExpired && (
+            <div className="px-4 py-3">
+              <div className="mx-auto flex max-w-2xl items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                <span>This reality has faded. Start a new one.</span>
+                <Link
+                  href="/choose"
+                  className="rounded-full bg-amber-500/20 px-3 py-1 font-semibold text-amber-100 hover:bg-amber-500/30 transition-all"
+                >
+                  New Reality
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* Section 11 Error Banner */}
+          {chatError && (
+            <div className="px-4 pb-2">
+              <div className="mx-auto flex max-w-2xl items-center justify-between rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-200">
+                <span>{chatError}</span>
+                {lastFailedMessage && (
+                  <button
+                    type="button"
+                    onClick={() => handleSendMessage(lastFailedMessage)}
+                    className="ml-3 rounded-full bg-white/10 px-3 py-1 font-semibold text-white hover:bg-white/20 transition-all cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Suggested Quick Prompt Chips */}
           <div className="px-4 pb-2">
