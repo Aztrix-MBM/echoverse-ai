@@ -1,5 +1,6 @@
 import json
 import uuid
+import logging
 from datetime import datetime, timezone
 from typing import AsyncIterator, List
 from sqlalchemy.orm import Session
@@ -9,6 +10,9 @@ from app.schemas.chat import MessageItem
 from app.providers.base import Message, LLMProvider
 from app.prompts.shared import SHARED_RULES
 from app.prompts.parallel import build_parallel_persona_prompt
+from app.services.safety_service import SafetyService
+
+logger = logging.getLogger("echoverse.safety")
 
 
 class ChatService:
@@ -73,20 +77,31 @@ class ChatService:
         user_text: str,
         provider: LLMProvider,
     ) -> AsyncIterator[str]:
-        # 1. Save user message
+        # Check safety before LLM call
+        safety_flag = SafetyService.check(user_text)
+
+        # 1. Save user message with safety_flag
         user_msg_id = str(uuid.uuid4())
         user_msg = MessageModel(
             id=user_msg_id,
             session_id=session_row.id,
             role="user",
             content=user_text,
-            safety_flag="none",
+            safety_flag=safety_flag,
         )
         db.add(user_msg)
 
         # Increment turn count
         session_row.turn_count += 1
         db.commit()
+
+        # On distress or crisis, emit event: safety BEFORE any tokens
+        if safety_flag in ("distress", "crisis"):
+            safety_payload = json.dumps({
+                "flag": safety_flag,
+                "helpline": SafetyService.get_helpline_block(),
+            })
+            yield f"event: safety\ndata: {safety_payload}\n\n"
 
         # 2. Build context
         history = (
