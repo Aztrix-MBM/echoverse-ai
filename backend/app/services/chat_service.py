@@ -103,6 +103,30 @@ class ChatService:
             })
             yield f"event: safety\ndata: {safety_payload}\n\n"
 
+        # For crisis: do not call the LLM for a persona reply. Return the grounded EchoVerse-voice reply from spec 7.2 only.
+        if safety_flag == "crisis":
+            crisis_reply = SafetyService.get_crisis_reply()
+            words = crisis_reply.split(" ")
+            for i, word in enumerate(words):
+                prefix = "" if i == 0 else " "
+                chunk = prefix + word
+                yield f"event: token\ndata: {json.dumps({'text': chunk})}\n\n"
+
+            assistant_msg_id = str(uuid.uuid4())
+            assistant_msg = MessageModel(
+                id=assistant_msg_id,
+                session_id=session_row.id,
+                role="assistant",
+                content=crisis_reply,
+                safety_flag="crisis",
+            )
+            db.add(assistant_msg)
+            db.commit()
+
+            done_payload = json.dumps({"message_id": assistant_msg_id})
+            yield f"event: done\ndata: {done_payload}\n\n"
+            return
+
         # 2. Build context
         history = (
             db.query(MessageModel)
