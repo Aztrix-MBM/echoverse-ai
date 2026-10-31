@@ -45,6 +45,7 @@ function ChatTerminalContent() {
   const [isTyping, setIsTyping] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [helplineModalOpen, setHelplineModalOpen] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -434,6 +435,16 @@ function ChatTerminalContent() {
 
             {/* Quick Actions */}
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHelplineModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition-all cursor-pointer"
+                title="Support and Crisis Helplines"
+              >
+                <Heart className="h-3.5 w-3.5 text-rose-400" />
+                <span className="hidden sm:inline">Helpline</span>
+              </button>
+
               <Link
                 href="/echo"
                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_0_15px_rgba(139,92,246,0.4)] hover:brightness-110 transition-all"
@@ -625,6 +636,42 @@ function ChatTerminalContent() {
           </div>
         </div>
       </div>
+
+      {/* Persistent Helpline Modal (Spec 7.2) */}
+      {helplineModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="glass-panel w-full max-w-md rounded-[32px] p-6 text-left border border-white/20 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 font-display text-base font-bold text-white">
+                <Heart className="h-4 w-4 text-rose-400" />
+                <span>Support &amp; Crisis Resources</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHelplineModalOpen(false)}
+                className="rounded-full p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="whitespace-pre-line text-xs sm:text-sm text-slate-200 leading-relaxed">
+              If you are in danger or thinking about ending your life, please reach out now:
+              {"\n"}• Tele-MANAS (India, free, 24/7): 14416 or 1-800-891-4416
+              {"\n"}• Emergency: 112
+              {"\n"}If you are outside India, tell me your country and I will find the right number.
+            </div>
+            <div className="pt-2 text-right">
+              <button
+                type="button"
+                onClick={() => setHelplineModalOpen(false)}
+                className="rounded-full bg-white/10 px-5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-all cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {deleteModalOpen && (
