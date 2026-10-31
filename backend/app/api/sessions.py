@@ -1,6 +1,7 @@
 import uuid
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import Response, JSONResponse
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.schemas.session import (
@@ -9,7 +10,10 @@ from app.schemas.session import (
     SessionSummaryResponse,
 )
 from app.services.session_service import SessionService
+from app.providers.base import LLMProvider
+from app.providers import get_llm_provider
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -24,10 +28,15 @@ def validate_uuid(session_id: str) -> None:
 
 
 @router.post("/sessions", response_model=CreateSessionResponse, status_code=status.HTTP_201_CREATED)
-def create_session(request: CreateSessionRequest, db: Session = Depends(get_db)):
+async def create_session(
+    request: CreateSessionRequest,
+    db: Session = Depends(get_db),
+    provider: LLMProvider = Depends(get_llm_provider),
+):
     try:
-        return SessionService.create_session(db, request)
+        return await SessionService.create_session(db, request, provider)
     except Exception as exc:
+        logger.error("Session creation error: %s", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={"code": "session_creation_failed", "message": "Failed to create your reality session. Please try again."},
@@ -56,4 +65,3 @@ def delete_session(session_id: str, db: Session = Depends(get_db)):
             detail={"code": "session_not_found", "message": "This reality has faded or does not exist."},
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-

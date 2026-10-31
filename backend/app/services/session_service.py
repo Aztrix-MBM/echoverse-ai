@@ -1,5 +1,6 @@
 import json
 import uuid
+from typing import Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.models.session import SessionModel
@@ -10,12 +11,17 @@ from app.schemas.session import (
     TimelinePreview,
 )
 from app.services.timeline_service import TimelineService
+from app.providers.base import LLMProvider
 
 
 class SessionService:
     @staticmethod
-    def create_session(db: Session, request: CreateSessionRequest) -> CreateSessionResponse:
-        timeline = TimelineService.generate_timeline(request)
+    async def create_session(
+        db: Session,
+        request: CreateSessionRequest,
+        provider: Optional[LLMProvider] = None,
+    ) -> CreateSessionResponse:
+        timeline = await TimelineService.generate_timeline(request, provider)
         timeline_dict = timeline.model_dump()
 
         session_id = str(uuid.uuid4())
@@ -58,11 +64,17 @@ class SessionService:
             if expires < now:
                 return None
 
-        timeline_dict = json.loads(session_row.timeline_json)
+        timeline_data = {}
+        if session_row.timeline_json:
+            try:
+                timeline_data = json.loads(session_row.timeline_json)
+            except Exception:
+                timeline_data = {}
+
         preview = TimelinePreview(
-            decision=timeline_dict.get("decision", session_row.decision),
-            career=timeline_dict.get("career", ""),
-            city_or_setting=timeline_dict.get("city_or_setting", ""),
+            decision=session_row.decision,
+            career=timeline_data.get("career", ""),
+            city_or_setting=timeline_data.get("city_or_setting", ""),
         )
 
         return SessionSummaryResponse(
@@ -82,6 +94,7 @@ class SessionService:
         session_row = db.query(SessionModel).filter(SessionModel.id == session_id).first()
         if not session_row:
             return False
+
         db.delete(session_row)
         db.commit()
         return True
