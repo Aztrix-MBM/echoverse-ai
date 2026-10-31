@@ -9,14 +9,12 @@ import {
   ArrowRight,
   User,
   Calendar,
-  Briefcase,
   Target,
   Sparkles,
   Orbit,
   Hourglass,
   Compass,
-  CheckCircle2,
-  Cpu,
+  ShieldCheck,
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
@@ -26,11 +24,10 @@ function SetupTerminalContent() {
   const searchParams = useSearchParams();
   const dimension = searchParams.get("dimension") || "parallel";
 
+  const [decision, setDecision] = useState("What if I pursued generative UX design and filmmaking full-time?");
+  const [currentGoal, setCurrentGoal] = useState("Software Engineer building cloud systems");
   const [displayName, setDisplayName] = useState("Karthik");
   const [age, setAge] = useState("24");
-  const [currentStage, setCurrentStage] = useState("Early Career");
-  const [currentGoal, setCurrentGoal] = useState("Software Engineer building cloud systems");
-  const [decision, setDecision] = useState("What if I pursued generative UX design and filmmaking full-time?");
   const [consent, setConsent] = useState(true);
 
   const isFormValid = decision.trim().length >= 8 && currentGoal.trim().length >= 3 && consent;
@@ -44,7 +41,7 @@ function SetupTerminalContent() {
     const setupPayload = {
       dimension,
       decision: decision.trim(),
-      current_goal: `${currentStage} · ${currentGoal.trim()}`,
+      current_goal: currentGoal.trim(),
       display_name: displayName.trim() || undefined,
       age: parsedAge ?? undefined,
       explore_focus: decision.trim(),
@@ -75,15 +72,10 @@ function SetupTerminalContent() {
           <span>Back to Dimensions</span>
         </Link>
 
-        {/* Step Indicator */}
+        {/* Clean Header Badge (No Fake Steps) */}
         <div className="flex items-center gap-2 text-xs text-slate-400">
-          <span className="font-semibold text-purple-300">Phase 1</span>
-          <span>· Reality Calibration</span>
-          <div className="flex items-center gap-1 ml-2">
-            <span className="h-1.5 w-5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
-          </div>
+          <span className="font-semibold text-purple-300 capitalize">{dimension} Reality</span>
+          <span>· Single Setup</span>
         </div>
       </div>
 
@@ -105,33 +97,74 @@ function SetupTerminalContent() {
           </div>
 
           <h1 className="font-display mt-4 text-3xl sm:text-4xl font-bold text-white">
-            Calibrate Your Other Self
+            Create Your Reality
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-slate-400">
-            Provide the coordinates of your present life so we can accurately simulate how that single pivot diverged your personal timeline.
+            Tell us about the decision you want to explore. This shapes your counterfactual conversation.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            {/* Name & Age */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* 1. Decision (First and Required) */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-white flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-purple-400" />
+                  <span>The Divergent Choice (Required)</span>
+                </span>
+                <span className="text-[10px] text-purple-300">What if...?</span>
+              </label>
+              <textarea
+                rows={3}
+                value={decision}
+                onChange={(e) => setDecision(e.target.value)}
+                placeholder="e.g. What if I studied architecture in Italy instead of computer science?"
+                required
+                className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs resize-none"
+              />
+              <p className="text-[11px] text-slate-500">
+                The specific crossroads or alternative path you wish to experience.
+              </p>
+            </div>
+
+            {/* 2. Current Path / Goal (Required) */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                <Target className="h-3.5 w-3.5 text-purple-400" />
+                <span>Your Present Path / Goal (Required)</span>
+              </label>
+              <input
+                type="text"
+                value={currentGoal}
+                onChange={(e) => setCurrentGoal(e.target.value)}
+                placeholder="e.g. Software developer working on cloud systems"
+                required
+                className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs"
+              />
+              <p className="text-[11px] text-slate-500">
+                Helps your alternate self understand what you are comparing against.
+              </p>
+            </div>
+
+            {/* 3 & 4. Name & Age (Optional, Below) */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-1">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-purple-400" />
-                  <span>Your Name</span>
+                  <User className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Your Name (Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Karthik"
+                  placeholder="e.g. Karthik (or leave anonymous)"
                   className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-purple-400" />
-                  <span>Current Age</span>
+                  <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Age (Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -143,59 +176,7 @@ function SetupTerminalContent() {
               </div>
             </div>
 
-            {/* Current Stage */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                <Briefcase className="h-3.5 w-3.5 text-purple-400" />
-                <span>Life Stage</span>
-              </label>
-              <select
-                value={currentStage}
-                onChange={(e) => setCurrentStage(e.target.value)}
-                className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs appearance-none cursor-pointer"
-              >
-                <option value="School / Student" className="bg-[#0e0c18] text-white">School / Student</option>
-                <option value="College / University" className="bg-[#0e0c18] text-white">College / University</option>
-                <option value="Early Career" className="bg-[#0e0c18] text-white">Early Career (First 5 Years)</option>
-                <option value="Mid Career" className="bg-[#0e0c18] text-white">Mid Career / Senior Roles</option>
-                <option value="Founder / Independent" className="bg-[#0e0c18] text-white">Founder / Independent Journey</option>
-                <option value="Major Life Transition" className="bg-[#0e0c18] text-white">Major Life Transition</option>
-              </select>
-            </div>
-
-            {/* Current Goal */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                <Target className="h-3.5 w-3.5 text-purple-400" />
-                <span>Your Real-World Trajectory (Present Path)</span>
-              </label>
-              <input
-                type="text"
-                value={currentGoal}
-                onChange={(e) => setCurrentGoal(e.target.value)}
-                placeholder="e.g. Software developer striving for senior role"
-                required
-                className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs"
-              />
-            </div>
-
-            {/* The Choice to Explore */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-purple-400" />
-                <span>The Divergent Choice (What if...?)</span>
-              </label>
-              <textarea
-                rows={3}
-                value={decision}
-                onChange={(e) => setDecision(e.target.value)}
-                placeholder="Describe the decision or fork in the road you want to explore..."
-                required
-                className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs resize-none"
-              />
-            </div>
-
-            {/* Consent check */}
+            {/* Consent & Privacy Notice (Section 9.4) */}
             <div className="pt-2">
               <label className="flex items-start gap-2.5 cursor-pointer text-slate-400 text-xs">
                 <input
@@ -205,7 +186,7 @@ function SetupTerminalContent() {
                   className="mt-0.5 rounded border-white/20 bg-white/5 text-purple-600 focus:ring-0"
                 />
                 <span>
-                  I understand EchoVerse is a reflective, counterfactual self-discovery exploration tool for clarity and perspective.
+                  I understand EchoVerse is a reflective simulation tool, not therapy, professional advice, or a prediction. My session is anonymous and private.
                 </span>
               </label>
             </div>
@@ -234,14 +215,14 @@ function SetupTerminalContent() {
           animate={{ opacity: 1, x: 0 }}
           className="glass-panel hidden lg:flex flex-col justify-between rounded-[36px] p-8 lg:col-span-5 border border-white/15 min-h-[560px] shadow-2xl relative overflow-hidden"
         >
-          {/* Top Hologram Status */}
+          {/* Top Status */}
           <div className="relative z-10">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-300 uppercase tracking-wider">
-                <Cpu className="h-3.5 w-3.5" />
-                <span>Live Reality Preview</span>
+                <Orbit className="h-3.5 w-3.5" />
+                <span>Reality Preview</span>
               </span>
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
+              <span className="h-2 w-2 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(139,92,246,0.6)]" />
             </div>
 
             {/* Hologram Card Summary */}
@@ -251,7 +232,7 @@ function SetupTerminalContent() {
                 {displayName || "Traveler"} · {dimension.toUpperCase()}
               </h4>
               <p className="mt-1 text-xs text-purple-300">
-                Calibrating around age {age || "24"}
+                {age ? `Calibrating around age ${age}` : "Reflective persona"}
               </p>
 
               <div className="mt-4 border-t border-white/10 pt-4 space-y-2 text-xs text-slate-300">
@@ -285,9 +266,10 @@ function SetupTerminalContent() {
           </div>
 
           {/* Bottom Security & Grounding Seal */}
-          <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-3.5 text-center">
+          <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-3.5 text-center flex items-center justify-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-purple-400" />
             <p className="text-[11px] text-slate-400">
-              Safe, private, self-contained counterfactual reality sandbox.
+              Private, anonymous counterfactual reality sandbox.
             </p>
           </div>
         </motion.div>
