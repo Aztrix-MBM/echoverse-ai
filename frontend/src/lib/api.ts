@@ -4,6 +4,7 @@ const API_BASE_URL =
 export interface ApiError {
   code: string;
   message: string;
+  helpline?: string;
 }
 
 export interface ApiResponse<T> {
@@ -132,6 +133,13 @@ export const api = {
     return request<EchoResponse>("/api/echo", {
       method: "POST",
       body: JSON.stringify({ session_id }),
+    });
+  },
+
+  async generateEcho(sessionId: string): Promise<EchoResponse> {
+    return request<EchoResponse>("/api/echo", {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId }),
     });
   },
 
