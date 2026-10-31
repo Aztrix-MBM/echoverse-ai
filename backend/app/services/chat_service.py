@@ -95,6 +95,14 @@ class ChatService:
         session_row.turn_count += 1
         db.commit()
 
+        # Log safety flag and timestamp only (Spec 7.2: Never log message text)
+        if safety_flag != "none":
+            logger.warning(
+                "Safety signal detected: flag=%s, timestamp=%s",
+                safety_flag,
+                datetime.now(timezone.utc).isoformat(),
+            )
+
         # On distress or crisis, emit event: safety BEFORE any tokens
         if safety_flag in ("distress", "crisis"):
             safety_payload = json.dumps({
