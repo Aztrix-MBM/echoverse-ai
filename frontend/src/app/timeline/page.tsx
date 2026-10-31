@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
+import { FLAGS } from "@/lib/flags";
 
 interface TimelineNode {
   id: string;
@@ -33,6 +34,33 @@ interface TimelineNode {
 }
 
 export default function TimelinePage() {
+  if (!FLAGS.ENABLE_TIMELINE) {
+    return (
+      <Background>
+        <Navbar />
+        <main className="relative mx-auto flex min-h-[80vh] w-full max-w-xl flex-col items-center justify-center px-4 pt-28 text-center">
+          <div className="glass-panel w-full rounded-[36px] border border-white/10 p-8 shadow-2xl">
+            <h1 className="font-display text-2xl font-bold text-white">
+              Timeline Explorer
+            </h1>
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              Multi-branch timeline visualization is scheduled for Phase 3+. In this MVP release, explore alternate decisions one reality at a time.
+            </p>
+            <div className="mt-6">
+              <Link
+                href="/choose"
+                className="inline-flex items-center gap-2 rounded-full bg-purple-600 px-6 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-purple-500 transition-all"
+              >
+                <span>Enter Dimension</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </main>
+      </Background>
+    );
+  }
+
   const nodes: TimelineNode[] = [
     {
       id: "current",

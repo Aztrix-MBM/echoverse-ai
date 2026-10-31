@@ -1,0 +1,5 @@
+export const FLAGS = {
+  ENABLE_DASHBOARD: process.env.NEXT_PUBLIC_ENABLE_DASHBOARD === "true",
+  ENABLE_TIMELINE: process.env.NEXT_PUBLIC_ENABLE_TIMELINE === "true",
+  ENABLE_PAST_FUTURE: process.env.NEXT_PUBLIC_ENABLE_PAST_FUTURE === "true",
+};

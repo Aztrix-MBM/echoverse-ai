@@ -16,6 +16,8 @@ import {
   Flame,
 } from "lucide-react";
 
+import { FLAGS } from "@/lib/flags";
+
 export function Hero() {
   const [activeDimension, setActiveDimension] = useState<"parallel" | "past" | "future">("parallel");
 
@@ -98,13 +100,15 @@ export function Hero() {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
 
-          <Link
-            href="/timeline"
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-medium text-slate-200 backdrop-blur-md transition-all hover:bg-white/10 hover:border-white/30"
-          >
-            <GitBranch className="h-4 w-4 text-purple-400" />
-            <span>View Timeline Map</span>
-          </Link>
+          {FLAGS.ENABLE_TIMELINE && (
+            <Link
+              href="/timeline"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-medium text-slate-200 backdrop-blur-md transition-all hover:bg-white/10 hover:border-white/30"
+            >
+              <GitBranch className="h-4 w-4 text-purple-400" />
+              <span>View Timeline Map</span>
+            </Link>
+          )}
         </div>
       </motion.div>
 

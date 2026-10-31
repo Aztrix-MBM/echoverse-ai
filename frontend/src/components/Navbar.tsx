@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Orbit, Sparkles, Menu, X, ArrowRight, GitBranch, Layers } from "lucide-react";
+import { FLAGS } from "@/lib/flags";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -12,8 +13,8 @@ export function Navbar() {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Choose Dimension", href: "/choose" },
-    { label: "Timeline", href: "/timeline" },
-    { label: "Dashboard", href: "/dashboard" },
+    ...(FLAGS.ENABLE_TIMELINE ? [{ label: "Timeline", href: "/timeline" }] : []),
+    ...(FLAGS.ENABLE_DASHBOARD ? [{ label: "Dashboard", href: "/dashboard" }] : []),
   ];
 
   return (
