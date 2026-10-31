@@ -2,6 +2,9 @@ import json
 import logging
 import re
 import uuid
+import threading
+from collections import defaultdict
+from datetime import datetime, timezone, timedelta
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from pydantic import ValidationError
@@ -15,6 +18,35 @@ from app.providers import get_llm_provider
 from app.prompts.echo import ECHO_SYSTEM_PROMPT, build_echo_prompt
 
 logger = logging.getLogger(__name__)
+
+
+class EchoRateLimiter:
+    """Thread-safe in-memory rate limiter: 5 Echo generations per session per hour (Phase 4 Item 5)."""
+
+    def __init__(self, max_requests: int = 5, window_seconds: int = 3600):
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._history = defaultdict(list)
+        self._lock = threading.Lock()
+
+    def check_and_record(self, session_id: str) -> bool:
+        now = datetime.now(timezone.utc)
+        cutoff = now - timedelta(seconds=self.window_seconds)
+        with self._lock:
+            valid_timestamps = [t for t in self._history[session_id] if t > cutoff]
+            if len(valid_timestamps) >= self.max_requests:
+                self._history[session_id] = valid_timestamps
+                return False
+            valid_timestamps.append(now)
+            self._history[session_id] = valid_timestamps
+            return True
+
+    def reset(self) -> None:
+        with self._lock:
+            self._history.clear()
+
+
+echo_rate_limiter = EchoRateLimiter()
 
 
 class EchoServiceException(Exception):
@@ -57,6 +89,7 @@ class EchoService:
         validates with EchoSchema, retries exactly once on invalid JSON/schema failure,
         and raises a safe error on second failure (never fabricates an Echo).
         Persists newly created Echoes and returns existing ones without adding duplicates.
+        Enforces 5 Echo generations per session per hour rate limit.
         """
         if provider is None:
             provider = get_llm_provider()
@@ -102,6 +135,14 @@ class EchoService:
                 code="echo_not_ready",
                 message="Have a short conversation first, then your Echo can reflect it.",
                 status_code=409,
+            )
+
+        # Enforce rate limit (5 Echo generations per session per hour)
+        if not echo_rate_limiter.check_and_record(session_id):
+            raise EchoServiceException(
+                code="rate_limited",
+                message="Slow down a little. Try again in a minute.",
+                status_code=429,
             )
 
         timeline_json = session_row.timeline_json or "{}"
