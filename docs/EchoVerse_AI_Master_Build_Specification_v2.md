@@ -209,7 +209,7 @@ You are ONE POSSIBLE future version of the user, based only on the goals and det
 
 ```
 Write an Echo for this conversation. Output JSON only:
-{"title": string (max 60 chars), "body": string (80–140 words),
+{"title": string (max 60 chars), "body": string (60–160 words),
  "explored": string (one sentence), "alternate_revealed": string (one sentence),
  "takeaway": string (one sentence, a question or an open reflection)}
 
@@ -319,7 +319,7 @@ Base path `/api`. All responses are JSON unless noted. Errors use one shape:
 | GET | `/api/sessions/{id}` | ownership = possession of `session_id` in path (see 9.2) | session summary without raw timeline |
 | POST | `/api/chat` | `{session_id, message}` (message 1–2000 chars) | SSE stream: `event: token`, `event: safety`, `event: done` |
 | GET | `/api/sessions/{id}/messages` | optional `?limit=50` | list of messages |
-| POST | `/api/echo` | `{session_id}` | `{title, body, explored, alternate_revealed, takeaway}` |
+| POST | `/api/echo` | `{session_id}` | `{title, body (60–160 words), explored, alternate_revealed, takeaway}` |
 | DELETE | `/api/sessions/{id}` | none | `204` |
 
 SSE events:

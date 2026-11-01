@@ -20,8 +20,8 @@ class EchoSchema(BaseModel):
     @classmethod
     def validate_body_words(cls, v: str) -> str:
         words = v.strip().split()
-        if len(words) < 50 or len(words) > 180:
-            raise ValueError(f"Echo body must be roughly 80-140 words (got {len(words)} words)")
+        if len(words) < 59 or len(words) > 160:
+            raise ValueError(f"Echo body must be roughly 60-160 words (got {len(words)} words)")
         return v.strip()
 
     @field_validator("title", "explored", "alternate_revealed", "takeaway")

@@ -251,3 +251,35 @@ async def test_api_echo_invalid_uuid():
         data = resp.json()
         err = data.get("error") or data.get("detail", {})
         assert err["code"] == "invalid_session_id"
+
+
+def test_echo_schema_word_range_bounds():
+    from pydantic import ValidationError
+
+    def make_echo(word_count: int) -> dict:
+        words = [f'word{i}' for i in range(word_count)]
+        return {
+            'title': 'Test Title',
+            'body': ' '.join(words),
+            'explored': 'Explored sentence.',
+            'alternate_revealed': 'Alternate revealed sentence.',
+            'takeaway': 'Takeaway sentence?'
+        }
+
+    # 1. Body of 58 words must raise ValidationError
+    with pytest.raises(ValidationError):
+        EchoSchema.model_validate(make_echo(58))
+
+    # 2. Body of 59 words must pass (Option 2)
+    echo_59 = EchoSchema.model_validate(make_echo(59))
+    assert len(echo_59.body.split()) == 59
+
+    # 3. Exact bounds (60 and 160) must pass
+    echo_60 = EchoSchema.model_validate(make_echo(60))
+    assert len(echo_60.body.split()) == 60
+    echo_160 = EchoSchema.model_validate(make_echo(160))
+    assert len(echo_160.body.split()) == 160
+
+    # 4. Upper bound plus one (161 words) must raise ValidationError
+    with pytest.raises(ValidationError):
+        EchoSchema.model_validate(make_echo(161))
