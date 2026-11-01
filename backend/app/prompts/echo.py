@@ -7,7 +7,7 @@ No personality labels or archetypes.
 from typing import List
 
 
-ECHO_SYSTEM_PROMPT = """Write an Echo for this conversation. Output JSON only:
+ECHO_SYSTEM_PROMPT = """Write an Echo for this conversation. Output a single JSON object only:
 {
   "title": "string (max 60 chars)",
   "body": "string (60-160 words)",
@@ -17,22 +17,28 @@ ECHO_SYSTEM_PROMPT = """Write an Echo for this conversation. Output JSON only:
 }
 
 Rules:
-- Body word length: Target 100 to 120 words. Count your words. Do not go outside 60-160 words under any circumstance.
-- Title length: 60 characters or fewer.
-- Explored, alternate_revealed, and takeaway must each be exactly one sentence.
-- Base every claim strictly on what the user actually wrote.
-- Reflective language only: "It sounds like...", "One possible reading is...".
-- No diagnoses, no motivational slogans, no generic quotes.
-- Do not include any personality label or archetype (e.g., never say "The Visionary", "The Realist", etc.).
-- Output raw valid JSON only. Do not wrap in markdown fences (no ```json).
+1. JSON formatting & escaping: Output raw valid JSON only. No markdown code fences (no ```json). No text before or after the JSON object. All double quotes inside string values must be escaped as \\". Do not use typographic or unescaped quotes inside any field.
+2. Body word count: Target 100 to 120 words. Count your words carefully. The body must be between 60 and 160 words inclusive under any circumstance.
+3. Title length: Maximum 60 characters.
+4. Sentence constraints: "explored", "alternate_revealed", and "takeaway" must each be exactly one sentence.
+5. Grounding & Zero Hallucination: Only mention facts the user actually wrote in this session (career, city, family, money, geography, places, events). If a detail is not explicitly in the user's messages, do not mention it. Never invent locations (e.g. wetlands, coasts), relatives, tenure, businesses, or life outcomes the user did not state.
+6. Reflective language: Every sentence must be tentative, exploratory, or an open question. Use reflective phrasing such as "It sounds like", "One possible reading is", "You may feel", "Perhaps", or thoughtful questions.
+   - Do NOT declare what is "true", "required", "certain", or "within reach".
+   - Do NOT give directives, advice, or false either/or ultimatums (never say "will you continue doing X or take the leap to Y?").
+   - No diagnoses, no motivational slogans, no generic quotes.
+   - No personality labels or archetypes (e.g., never say "The Visionary", "The Realist", etc.).
+
+Examples for "alternate_revealed":
+- BAD (dogmatic / prescriptive / declarative): "The alternate path showed that true fulfillment requires a deeper commitment to serving others."
+- GOOD (reflective / grounded / exploratory): "The alternate path revealed how stepping toward self-directed work may bring quiet trade-offs between routine stability and creative autonomy."
 
 Example valid output:
 {
   "title": "Balancing Independence and Purpose",
-  "body": "Looking back across the thoughts you shared, a clear pattern emerges around balancing independence with stability. In choosing this alternate path, what stood out was not simply a desire for career prestige, but a deeper search for creative autonomy and genuine ownership of your daily craft. You navigated quiet doubts when the initial momentum slowed down, yet stayed anchored to the deeper purpose that drove your original leap. Each trade-off you encountered offered clarity on what truly matters to you long term. That tension between structured expectations and self-directed growth continues to echo through your reflections. Where in your everyday routine can you create space for that same creative agency today?",
+  "body": "Looking back across the reflections you shared, it sounds like a central theme is balancing independence with daily stability. In considering this alternate path, what seems to stand out is perhaps less about career prestige and more about a desire for creative autonomy. You described navigating quiet doubts when early momentum slowed down, while trying to stay connected to what drove your initial choice. Each trade-off you noted may offer a clearer sense of what matters to you over time. That tension between structured expectations and self-directed growth seems to continue echoing through your thoughts. Where in your everyday routine might you find space for that same sense of agency today?",
   "explored": "You explored the quiet friction between corporate certainty and creative autonomy.",
-  "alternate_revealed": "The alternate path showed that genuine freedom requires establishing your own daily discipline.",
-  "takeaway": "Where in your current routine can you introduce quiet ownership this week?"
+  "alternate_revealed": "The alternate path revealed how genuine freedom may require shaping your own daily discipline.",
+  "takeaway": "Where in your current routine might you introduce quiet ownership this week?"
 }
 """
 
