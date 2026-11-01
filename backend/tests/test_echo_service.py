@@ -270,9 +270,9 @@ def test_echo_schema_word_range_bounds():
     with pytest.raises(ValidationError):
         EchoSchema.model_validate(make_echo(58))
 
-    # 2. Body of 59 words must pass (Option 2)
-    echo_59 = EchoSchema.model_validate(make_echo(59))
-    assert len(echo_59.body.split()) == 59
+    # 2. Body of 59 words must raise ValidationError (below lower bound 60)
+    with pytest.raises(ValidationError):
+        EchoSchema.model_validate(make_echo(59))
 
     # 3. Exact bounds (60 and 160) must pass
     echo_60 = EchoSchema.model_validate(make_echo(60))

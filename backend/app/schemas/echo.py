@@ -20,7 +20,7 @@ class EchoSchema(BaseModel):
     @classmethod
     def validate_body_words(cls, v: str) -> str:
         words = v.strip().split()
-        if len(words) < 59 or len(words) > 160:
+        if len(words) < 60 or len(words) > 160:
             raise ValueError(f"Echo body must be roughly 60-160 words (got {len(words)} words)")
         return v.strip()
 
