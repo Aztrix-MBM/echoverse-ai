@@ -116,8 +116,15 @@ async def test_openai_compat_stream_error_mapping():
 
 
 @pytest.mark.anyio
-async def test_openai_compat_timeout_raises_within_wall_clock():
-    import time
+async def test_openai_compat_no_retries_on_timeout():
+    import httpx
+
+    request_count = 0
+
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal request_count
+        request_count += 1
+        raise httpx.ReadTimeout("Mock read timeout", request=request)
 
     provider = OpenAICompatibleProvider(
         base_url="http://mock-llm.local/v1",
@@ -127,14 +134,13 @@ async def test_openai_compat_timeout_raises_within_wall_clock():
     )
     assert provider._client.max_retries == 0
 
-    provider._client.chat.completions.create = AsyncMock(
-        side_effect=openai.APITimeoutError(request=MagicMock())
+    provider._client._client = httpx.AsyncClient(
+        transport=httpx.MockTransport(mock_handler),
+        base_url="http://mock-llm.local/v1",
     )
 
-    t0 = time.monotonic()
     with pytest.raises(LLMProviderError) as exc_info:
         await provider.complete([Message(role="user", content="Hello")])
-    elapsed = time.monotonic() - t0
 
+    assert request_count == 1
     assert str(exc_info.value) == SAFE_FALLBACK_ERROR
-    assert elapsed < 31.0
