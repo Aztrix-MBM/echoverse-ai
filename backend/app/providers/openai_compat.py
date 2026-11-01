@@ -25,6 +25,7 @@ class OpenAICompatibleProvider:
             base_url=self.base_url,
             api_key=effective_key,
             timeout=timeout,
+            max_retries=0,
         )
 
     async def complete(

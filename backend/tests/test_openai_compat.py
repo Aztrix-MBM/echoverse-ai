@@ -113,3 +113,28 @@ async def test_openai_compat_stream_error_mapping():
 
     assert str(exc_info.value) == SAFE_FALLBACK_ERROR
     assert "sk-abc-secret" not in str(exc_info.value)
+
+
+@pytest.mark.anyio
+async def test_openai_compat_timeout_raises_within_wall_clock():
+    import time
+
+    provider = OpenAICompatibleProvider(
+        base_url="http://mock-llm.local/v1",
+        api_key="test-key",
+        model="test-model",
+        timeout=30.0,
+    )
+    assert provider._client.max_retries == 0
+
+    provider._client.chat.completions.create = AsyncMock(
+        side_effect=openai.APITimeoutError(request=MagicMock())
+    )
+
+    t0 = time.monotonic()
+    with pytest.raises(LLMProviderError) as exc_info:
+        await provider.complete([Message(role="user", content="Hello")])
+    elapsed = time.monotonic() - t0
+
+    assert str(exc_info.value) == SAFE_FALLBACK_ERROR
+    assert elapsed < 31.0
