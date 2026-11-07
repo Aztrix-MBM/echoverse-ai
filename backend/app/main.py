@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from app.core.config import get_settings
 from app.core.database import Base, engine
@@ -26,11 +27,13 @@ app = FastAPI(
 # CORS middleware (Section 9.3)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_ORIGIN, "http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origin_regex=r"^https?://.*",  # Allows localhost and mobile network IP
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Routers
 app.include_router(health_router, prefix="/api", tags=["Health"])

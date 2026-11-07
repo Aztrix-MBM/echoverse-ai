@@ -122,11 +122,19 @@ function ChatTerminalContent() {
         } else {
           const decisionText =
             sessionData.timeline_preview?.decision || sessionData.decision;
+          const dim = (sessionData.dimension || "parallel").toLowerCase();
+          let welcomeContent = `I am the version of you who took the path: "${decisionText}". I've lived through the uncertainties and the realities of this choice. What's on your mind?`;
+          if (dim === "past") {
+            welcomeContent = `I am your younger self right around when this was unfolding: "${decisionText}". I remember the doubts, hopes, and questions I had back then. What would you like to reflect on together?`;
+          } else if (dim === "future") {
+            welcomeContent = `I am one plausible projection of you from roughly a decade ahead along the trajectory of: "${decisionText}". A lot of effort and unexpected turns unfolded along the way. What's on your mind today?`;
+          }
+
           setMessages([
             {
               id: "welcome-msg",
               role: "assistant",
-              content: `I am the version of you who took the path: "${decisionText}". I've lived through the uncertainties and the realities of this choice. What's on your mind?`,
+              content: welcomeContent,
               timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
             },
           ]);
@@ -226,6 +234,40 @@ function ChatTerminalContent() {
     router.replace("/choose");
   };
 
+  const getDimensionMeta = () => {
+    const dim = (session?.dimension || "parallel").toLowerCase();
+    if (dim === "past") {
+      return {
+        dimensionName: "Past Dimension",
+        personaName: "Younger Self",
+        tagline: "Connected to memory echoes",
+        badgeColor: "text-amber-400",
+        iconBg: "bg-gradient-to-tr from-amber-600 to-orange-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]",
+        icon: <Hourglass className="h-4 w-4" />,
+      };
+    }
+    if (dim === "future") {
+      return {
+        dimensionName: "Future Dimension",
+        personaName: "Future Horizon Self",
+        tagline: "Connected to plausible horizon (+10 yrs)",
+        badgeColor: "text-cyan-400",
+        iconBg: "bg-gradient-to-tr from-cyan-600 to-blue-500 shadow-[0_0_15px_rgba(6,182,212,0.5)]",
+        icon: <Compass className="h-4 w-4" />,
+      };
+    }
+    return {
+      dimensionName: "Parallel Dimension",
+      personaName: "Parallel You",
+      tagline: "Connected to alternate timeline",
+      badgeColor: "text-purple-300",
+      iconBg: "bg-gradient-to-tr from-purple-600 to-indigo-600 shadow-[0_0_15px_rgba(139,92,246,0.5)]",
+      icon: <Orbit className="h-4 w-4" />,
+    };
+  };
+
+  const dimMeta = getDimensionMeta();
+
   return (
     <div className="relative mx-auto flex h-[100dvh] w-full max-w-7xl flex-col overflow-hidden pt-20 pb-4 px-3 sm:px-6">
       {/* Main Conversation Glass Shell */}
@@ -236,15 +278,15 @@ function ChatTerminalContent() {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)]">
-                  <Orbit className="h-4 w-4" />
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full text-white ${dimMeta.iconBg}`}>
+                  {dimMeta.icon}
                 </div>
                 <div>
                   <h3 className="font-display text-sm font-bold text-white">
                     Active Reality
                   </h3>
-                  <span className="text-[10px] text-purple-300 font-medium">
-                    Parallel Dimension
+                  <span className={`text-[10px] font-medium ${dimMeta.badgeColor}`}>
+                    {dimMeta.dimensionName}
                   </span>
                 </div>
               </div>
@@ -328,10 +370,17 @@ function ChatTerminalContent() {
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2">
-                    <Orbit className="h-4 w-4 text-purple-400" />
-                    <h3 className="font-display text-sm font-bold text-white">
-                      Active Reality
-                    </h3>
+                    <div className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${dimMeta.iconBg}`}>
+                      {dimMeta.icon}
+                    </div>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-white">
+                        Active Reality
+                      </h3>
+                      <span className={`text-[10px] font-medium ${dimMeta.badgeColor}`}>
+                        {dimMeta.dimensionName}
+                      </span>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -414,21 +463,21 @@ function ChatTerminalContent() {
                 <Menu className="h-5 w-5" />
               </button>
 
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.6)]">
-                <Orbit className="h-4 w-4" />
+              <div className={`relative flex h-9 w-9 items-center justify-center rounded-full text-white ${dimMeta.iconBg}`}>
+                {dimMeta.icon}
               </div>
 
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="font-display text-sm font-bold text-white">
-                    {session?.timeline_preview?.career ? "Parallel You" : "Parallel You · Creative Director"}
+                    {dimMeta.personaName}
                   </h2>
-                  <span className="text-[10px] font-medium text-purple-300/80">
-                    Connected to alternate timeline
+                  <span className={`text-[10px] font-medium ${dimMeta.badgeColor}`}>
+                    {dimMeta.tagline}
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-400">
-                  {session?.timeline_preview?.career || "Diverged 5 Years Ago · Amsterdam"}
+                  {session?.timeline_preview?.career || session?.timeline_preview?.decision || "Active reality conversation"}
                 </p>
               </div>
             </div>

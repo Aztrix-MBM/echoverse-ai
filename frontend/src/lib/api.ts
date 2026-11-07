@@ -1,5 +1,7 @@
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  typeof window !== "undefined" && window.location.hostname
+    ? `http://${window.location.hostname}:8000`
+    : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000");
 
 export interface ApiError {
   code: string;

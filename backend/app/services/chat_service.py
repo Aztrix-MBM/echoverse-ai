@@ -10,6 +10,8 @@ from app.schemas.chat import MessageItem
 from app.providers.base import Message, LLMProvider
 from app.prompts.shared import SHARED_RULES
 from app.prompts.parallel import build_parallel_persona_prompt
+from app.prompts.past import build_past_persona_prompt
+from app.prompts.future import build_future_persona_prompt
 from app.services.safety_service import SafetyService
 
 logger = logging.getLogger("echoverse.safety")
@@ -52,7 +54,32 @@ class ChatService:
         ]
         timeline_bullets = "\n".join(bullets)
 
-        persona_prompt = build_parallel_persona_prompt(session.decision, timeline_bullets)
+        dimension = (session.dimension or "parallel").lower().strip()
+        if dimension == "past":
+            persona_prompt = build_past_persona_prompt(
+                decision=session.decision,
+                timeline_bullets=timeline_bullets,
+                age=session.age,
+                name=session.display_name,
+                current_goal=session.current_goal,
+            )
+        elif dimension == "future":
+            persona_prompt = build_future_persona_prompt(
+                decision=session.decision,
+                timeline_bullets=timeline_bullets,
+                age=session.age,
+                name=session.display_name,
+                current_goal=session.current_goal,
+            )
+        else:
+            persona_prompt = build_parallel_persona_prompt(
+                decision=session.decision,
+                timeline_bullets=timeline_bullets,
+                age=session.age,
+                name=session.display_name,
+                current_goal=session.current_goal,
+            )
+
         full_system_prompt = f"{SHARED_RULES}\n\n{persona_prompt}"
 
         if session.summary:

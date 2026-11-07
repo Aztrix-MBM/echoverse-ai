@@ -16,18 +16,72 @@ import {
   Compass,
   ShieldCheck,
 } from "lucide-react";
-import { Background } from "@/components/Background";
-import { Navbar } from "@/components/Navbar";
+import GlimmerVale from "@/components/glimmer/GlimmerVale";
+import { GlimmerNav } from "@/components/landing/GlimmerNav";
 
 function SetupTerminalContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dimension = searchParams.get("dimension") || "parallel";
 
-  const [decision, setDecision] = useState("What if I pursued generative UX design and filmmaking full-time?");
+  const getDimensionConfig = () => {
+    if (dimension === "past") {
+      return {
+        name: "Past Reality",
+        tagline: "Memory Echoes Calibration",
+        icon: <Hourglass className="h-4 w-4 text-amber-400" />,
+        accentText: "text-amber-400",
+        accentColor: "amber",
+        defaultDecision: "Choosing computer engineering instead of literature back in college",
+        placeholderDecision: "e.g. When I picked my college major, or accepted my very first job in 2020",
+        decisionLabel: "The Past Decision / Turning Point (Required)",
+        decisionSub: "Reflect on...",
+        decisionHint: "The pivotal crossroad or early moment you wish to revisit with your younger self.",
+        presentLabel: "Your Present Path / Goal (Required)",
+        presentHint: "What you ended up pursuing—helps your younger self see how you grew.",
+        btnGradient: "bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-[0_0_25px_rgba(245,158,11,0.4)]",
+      };
+    }
+    if (dimension === "future") {
+      return {
+        name: "Future Reality",
+        tagline: "Horizon Projection Calibration",
+        icon: <Compass className="h-4 w-4 text-cyan-400" />,
+        accentText: "text-cyan-400",
+        accentColor: "cyan",
+        defaultDecision: "What if I transition into leading an AI ethics research lab over the next decade?",
+        placeholderDecision: "e.g. Scaling my current path over the next 10 years, or moving into leadership",
+        decisionLabel: "The Horizon You Envision (Required)",
+        decisionSub: "Looking ahead...",
+        decisionHint: "The aspirational horizon or long-term compounding path you want to test.",
+        presentLabel: "Your Present Starting Ground (Required)",
+        presentHint: "Where you are today—gives your future self grounding context on your trajectory.",
+        btnGradient: "bg-gradient-to-r from-cyan-500 to-blue-500 text-black shadow-[0_0_25px_rgba(6,182,212,0.4)]",
+      };
+    }
+    return {
+      name: "Parallel Reality",
+      tagline: "Alternate Trajectory Calibration",
+      icon: <Orbit className="h-4 w-4 text-purple-400" />,
+      accentText: "text-purple-300",
+      accentColor: "purple",
+      defaultDecision: "What if I pursued generative UX design and filmmaking full-time?",
+      placeholderDecision: "e.g. What if I studied architecture in Italy instead of computer science?",
+      decisionLabel: "The Divergent Choice (Required)",
+      decisionSub: "What if...?",
+      decisionHint: "The specific crossroads or alternative path you wish to experience.",
+      presentLabel: "Your Present Path / Goal (Required)",
+      presentHint: "Helps your alternate self understand what you are comparing against.",
+      btnGradient: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_25px_rgba(139,92,246,0.5)]",
+    };
+  };
+
+  const config = getDimensionConfig();
+
+  const [decision, setDecision] = useState(config.defaultDecision);
   const [currentGoal, setCurrentGoal] = useState("Software Engineer building cloud systems");
-  const [displayName, setDisplayName] = useState("Karthik");
-  const [age, setAge] = useState("24");
+  const [displayName, setDisplayName] = useState("");
+  const [age, setAge] = useState("");
   const [consent, setConsent] = useState(true);
 
   const isFormValid = decision.trim().length >= 8 && currentGoal.trim().length >= 3 && consent;
@@ -54,11 +108,7 @@ function SetupTerminalContent() {
     router.push("/reality");
   };
 
-  const getDimensionIcon = () => {
-    if (dimension === "past") return <Hourglass className="h-4 w-4 text-amber-400" />;
-    if (dimension === "future") return <Compass className="h-4 w-4 text-cyan-400" />;
-    return <Orbit className="h-4 w-4 text-purple-400" />;
-  };
+  const getDimensionIcon = () => config.icon;
 
   return (
     <div className="relative mx-auto flex w-full max-w-6xl flex-col justify-between pt-28 pb-16 px-4">
@@ -85,22 +135,22 @@ function SetupTerminalContent() {
         <motion.div
           initial={{ opacity: 0, x: -15 }}
           animate={{ opacity: 1, x: 0 }}
-          className="glass-panel rounded-[36px] p-6 sm:p-10 lg:col-span-7 border border-white/15 shadow-2xl"
+          className="rounded-[32px] p-6 sm:p-10 lg:col-span-7 border border-white/20 bg-black/45 backdrop-blur-2xl shadow-2xl"
         >
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 border border-white/15">
               {getDimensionIcon()}
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-purple-300">
-              {dimension} Reality Calibration
+            <span className={`text-xs font-semibold uppercase tracking-wider ${config.accentText}`}>
+              {config.tagline}
             </span>
           </div>
 
           <h1 className="font-display mt-4 text-3xl sm:text-4xl font-bold text-white">
-            Create Your Reality
+            {config.name}
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-slate-400">
-            Tell us about the decision you want to explore. This shapes your counterfactual conversation.
+            {config.decisionHint}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -109,20 +159,20 @@ function SetupTerminalContent() {
               <label className="text-xs font-semibold text-white flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-purple-400" />
-                  <span>The Divergent Choice (Required)</span>
+                  <span>{config.decisionLabel}</span>
                 </span>
-                <span className="text-[10px] text-purple-300">What if...?</span>
+                <span className={`text-[10px] ${config.accentText}`}>{config.decisionSub}</span>
               </label>
               <textarea
                 rows={3}
                 value={decision}
                 onChange={(e) => setDecision(e.target.value)}
-                placeholder="e.g. What if I studied architecture in Italy instead of computer science?"
+                placeholder={config.placeholderDecision}
                 required
                 className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs resize-none"
               />
               <p className="text-[11px] text-slate-500">
-                The specific crossroads or alternative path you wish to experience.
+                {config.decisionHint}
               </p>
             </div>
 
@@ -130,7 +180,7 @@ function SetupTerminalContent() {
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                 <Target className="h-3.5 w-3.5 text-purple-400" />
-                <span>Your Present Path / Goal (Required)</span>
+                <span>{config.presentLabel}</span>
               </label>
               <input
                 type="text"
@@ -141,7 +191,7 @@ function SetupTerminalContent() {
                 className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs"
               />
               <p className="text-[11px] text-slate-500">
-                Helps your alternate self understand what you are comparing against.
+                {config.presentHint}
               </p>
             </div>
 
@@ -156,7 +206,7 @@ function SetupTerminalContent() {
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Karthik (or leave anonymous)"
+                  placeholder="Enter your name"
                   className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs"
                 />
               </div>
@@ -170,7 +220,7 @@ function SetupTerminalContent() {
                   type="text"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  placeholder="e.g. 24"
+                  placeholder="Enter your age"
                   className="cosmic-input w-full rounded-2xl py-3 px-4 text-xs"
                 />
               </div>
@@ -198,7 +248,7 @@ function SetupTerminalContent() {
                 disabled={!isFormValid}
                 className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 px-6 text-sm font-semibold transition-all duration-300 ${
                   isFormValid
-                    ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_25px_rgba(139,92,246,0.5)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                    ? `${config.btnGradient} hover:scale-[1.02] active:scale-[0.98] cursor-pointer`
                     : "bg-white/10 text-slate-500 cursor-not-allowed"
                 }`}
               >
@@ -213,7 +263,7 @@ function SetupTerminalContent() {
         <motion.div
           initial={{ opacity: 0, x: 15 }}
           animate={{ opacity: 1, x: 0 }}
-          className="glass-panel hidden lg:flex flex-col justify-between rounded-[36px] p-8 lg:col-span-5 border border-white/15 min-h-[560px] shadow-2xl relative overflow-hidden"
+          className="hidden lg:flex flex-col justify-between rounded-[32px] p-8 lg:col-span-5 border border-white/20 bg-black/45 backdrop-blur-2xl min-h-[560px] shadow-2xl relative overflow-hidden"
         >
           {/* Top Status */}
           <div className="relative z-10">
@@ -280,11 +330,27 @@ function SetupTerminalContent() {
 
 export default function SetupPage() {
   return (
-    <Background>
-      <Navbar />
-      <Suspense fallback={<div className="min-h-[100dvh]" />}>
-        <SetupTerminalContent />
-      </Suspense>
-    </Background>
+    <div className="relative min-h-screen w-full bg-[#000000] text-slate-100 overflow-x-hidden">
+      {/* Background: Seamless Glimmer Vale WebGL2 Environment */}
+      <div className="fixed inset-0 z-0 h-screen w-full overflow-hidden pointer-events-auto">
+        <GlimmerVale
+          speed={35}
+          scale={100}
+          density={100}
+          sparkle={50}
+          background="#000000"
+          skyTop="#3A3F8E"
+          skyHorizon="#62649A"
+        />
+      </div>
+
+      <GlimmerNav />
+
+      <div className="relative z-10">
+        <Suspense fallback={<div className="min-h-[100dvh]" />}>
+          <SetupTerminalContent />
+        </Suspense>
+      </div>
+    </div>
   );
 }

@@ -170,7 +170,7 @@ export default function ChooseDimensionPage() {
         {/* Bottom Context Guidance */}
         <div className="mt-14 max-w-lg text-center">
           <p className="text-xs text-slate-500">
-            Parallel dimension is available for MVP. Past and Future dimensions are scheduled for Phase 2.
+            All 3 dimensional corridors are active: reflect with your younger self, explore an alternate life, or converse with your future horizon.
           </p>
         </div>
       </main>
