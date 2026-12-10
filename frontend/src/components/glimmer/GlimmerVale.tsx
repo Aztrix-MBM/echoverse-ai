@@ -345,7 +345,7 @@ function terrH(x: number, d: number, w: Wave) {
 function crestYAt(fx: number, w: Wave, camX: number, camY: number, c: number, s: number) {
     const ndcX = fx * 2 - 1
     let best = -Infinity
-    for (let d = 3; d < 70; d += 0.2) {
+    for (let d = 3; d < 70; d += 0.5) {
         const x = camX + ndcX * TAN_H * d
         const ry = terrH(x, d, w) - camY
         const depth = -ry * s + d * c
@@ -1276,7 +1276,13 @@ export default function GlimmerVale(props: GlimmerValeProps) {
         const ro = new ResizeObserver(measure)
         ro.observe(root)
 
-        const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true }) as WebGL2RenderingContext | null
+        const gl = canvas.getContext("webgl2", {
+            alpha: false,
+            antialias: false,
+            premultipliedAlpha: true,
+            preserveDrawingBuffer: false,
+            powerPreference: "high-performance",
+        }) as WebGL2RenderingContext | null
         if (!gl) {
             console.warn("GlimmerVale: WebGL2 is not available")
             return () => ro.disconnect()
@@ -1301,6 +1307,7 @@ export default function GlimmerVale(props: GlimmerValeProps) {
         let lastGrassN = -1
         let meadow: MeadowItem[] = []
         let last = -1
+        let lastDraw = -1
         let tw = 0
         let raf = 0
 
@@ -1310,21 +1317,33 @@ export default function GlimmerVale(props: GlimmerValeProps) {
         const compTintBuf = new Float32Array(3)
         const waveObj: Wave = { si: 0, amp: 0, k: 0, ph: 0 }
 
-        // Tab visibility management to eliminate background GPU/CPU overhead
+        // Tab visibility + scroll visibility management to eliminate background/offscreen GPU overhead
         let isTabVisible = typeof document !== "undefined" ? !document.hidden : true
-        const onVisibilityChange = () => {
-            const visible = !document.hidden
-            if (visible && !isTabVisible) {
-                isTabVisible = true
+        let isInViewport = typeof window !== "undefined" ? window.scrollY < (window.innerHeight || 800) * 0.96 : true
+
+        const syncLoop = () => {
+            if (isTabVisible && isInViewport) {
                 last = performance.now()
                 cancelAnimationFrame(raf)
                 raf = requestAnimationFrame(frame)
-            } else if (!visible) {
-                isTabVisible = false
+            } else {
                 cancelAnimationFrame(raf)
             }
         }
+
+        const onVisibilityChange = () => {
+            isTabVisible = !document.hidden
+            syncLoop()
+        }
+        const onScroll = () => {
+            const visibleNow = window.scrollY < (window.innerHeight || 800) * 0.96
+            if (visibleNow !== isInViewport) {
+                isInViewport = visibleNow
+                syncLoop()
+            }
+        }
         document.addEventListener("visibilitychange", onVisibilityChange)
+        window.addEventListener("scroll", onScroll, { passive: true })
 
         const allocate = (cw: number, ch: number, bloomLevels: number) => {
             if (scene) freeTarget(gl, scene)
@@ -1345,8 +1364,15 @@ export default function GlimmerVale(props: GlimmerValeProps) {
         }
 
         const frame = (now: number) => {
-            if (!isTabVisible) return
+            if (!isTabVisible || !isInViewport) return
             raf = requestAnimationFrame(frame)
+            const { w: W, h: H } = sizeRef.current
+            if (W < 2 || H < 2) return
+
+            // Cap mobile frame rate to ~30fps to prevent GPU saturation & touch lag
+            if (W < 768 && lastDraw >= 0 && now - lastDraw < 30) return
+            lastDraw = now
+
             const L = liveRef.current
             const adv = { ...DEFAULT_ADVANCED, ...(L.advanced ?? {}) }
             const rdt = last < 0 ? 0 : Math.min(Math.max(0, (now - last) / 1000), 1 / 20)
@@ -1355,29 +1381,19 @@ export default function GlimmerVale(props: GlimmerValeProps) {
             const spd = mq && mq.matches ? 0 : Math.max(0, num(L.speed, 50)) / 50
             tw = (tw + rdt * spd) % loop
 
-            const { w: W, h: H } = sizeRef.current
-            if (W < 2 || H < 2) return
-
-            // Adaptive Quality Tiers:
-            // Desktop (W >= 1024): HIGH quality - full 100% density, DPR up to 2.0, 6 bloom levels (visually identical)
-            // Tablet (768 <= W < 1024): MEDIUM quality - 75% density, DPR clamped to 1.5, 5 bloom levels
-            // Mobile (W < 768): BALANCED LOW/MEDIUM - 55% density, DPR clamped to 1.25, 4 bloom levels
-            let tierDprMax = 2.0
-            let tierDensityMul = 1.0
-            let tierBloomLevels = BLOOM_LEVELS
+            // Adaptive Quality Tiers optimized for smooth 60fps desktop & 30fps mobile:
+            let tierDprMax = 1.25
+            let tierDensityMul = 0.55
+            let tierBloomLevels = 4
 
             if (W < 768) {
-                tierDprMax = 1.25
-                tierDensityMul = 0.55
-                tierBloomLevels = 4
+                tierDprMax = 1.0
+                tierDensityMul = 0.28
+                tierBloomLevels = 3
             } else if (W < 1024) {
-                tierDprMax = 1.5
-                tierDensityMul = 0.75
-                tierBloomLevels = 5
-            } else {
-                tierDprMax = 2.0
-                tierDensityMul = 1.0
-                tierBloomLevels = 6
+                tierDprMax = 1.1
+                tierDensityMul = 0.4
+                tierBloomLevels = 3
             }
 
             const dpr = Math.min(tierDprMax, window.devicePixelRatio || 1)
@@ -1684,6 +1700,7 @@ export default function GlimmerVale(props: GlimmerValeProps) {
             cancelAnimationFrame(raf)
             ro.disconnect()
             document.removeEventListener("visibilitychange", onVisibilityChange)
+            window.removeEventListener("scroll", onScroll)
             if (scene) freeTarget(gl, scene)
             bloom.forEach((t) => freeTarget(gl, t))
             freeGpu(gl, gpu)
@@ -1703,6 +1720,7 @@ export default function GlimmerVale(props: GlimmerValeProps) {
     }, [])
 
     useEffect(() => {
+        if (num(adv.grain, 0) <= 0) return
         const c = document.createElement("canvas")
         c.width = c.height = 128
         const ctx = c.getContext("2d")

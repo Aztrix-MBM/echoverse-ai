@@ -6,7 +6,7 @@ import { FLAGS } from "@/lib/flags";
 
 export function GlimmerSections() {
   return (
-    <div className="relative z-10 w-full bg-gradient-to-b from-transparent via-[#07060c]/90 to-[#05040a] px-4 sm:px-6 pt-20 pb-16">
+    <div className="relative z-10 w-full bg-gradient-to-b from-transparent via-[#07060c] to-[#05040a] px-4 sm:px-6 pt-20 pb-16">
       <div className="mx-auto max-w-6xl">
         {/* ── Section: How It Works ── */}
         <section id="journey" className="pt-12 pb-20">
@@ -23,7 +23,7 @@ export function GlimmerSections() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-md">
+            <div className="rounded-3xl border border-white/10 bg-[#0d0b18]/90 p-6">
               <span className="text-2xl font-display text-purple-300/60 font-light">01</span>
               <h4 className="font-display mt-3 text-lg font-normal text-white">
                 Calibrate Turning Point
@@ -33,7 +33,7 @@ export function GlimmerSections() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-md">
+            <div className="rounded-3xl border border-white/10 bg-[#0d0b18]/90 p-6">
               <span className="text-2xl font-display text-purple-300/60 font-light">02</span>
               <h4 className="font-display mt-3 text-lg font-normal text-white">
                 Live Reality Dialogue
@@ -43,7 +43,7 @@ export function GlimmerSections() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-md">
+            <div className="rounded-3xl border border-white/10 bg-[#0d0b18]/90 p-6">
               <span className="text-2xl font-display text-purple-300/60 font-light">03</span>
               <h4 className="font-display mt-3 text-lg font-normal text-white">
                 Synthesize Your Echo
@@ -56,7 +56,7 @@ export function GlimmerSections() {
         </section>
 
         {/* ── Section: Safety & Grounding Notice ── */}
-        <section className="py-12 my-8 rounded-3xl border border-white/10 bg-white/[0.02] backdrop-blur-md p-8 sm:p-10">
+        <section className="py-12 my-8 rounded-3xl border border-white/10 bg-[#0d0b18]/90 p-8 sm:p-10">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-purple-300">
@@ -108,7 +108,7 @@ export function GlimmerSections() {
               href="https://aztrix-mbm.github.io/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs font-medium text-slate-300 backdrop-blur-md transition-all duration-300 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.25)]"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0d0b18]/90 px-4 py-2 text-xs font-medium text-slate-300 transition-all duration-300 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.25)]"
             >
               <Globe className="h-3.5 w-3.5 text-purple-300 transition-transform group-hover:scale-110" />
               <span>Portfolio</span>
@@ -118,7 +118,7 @@ export function GlimmerSections() {
               href="https://github.com/Aztrix-MBM"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs font-medium text-slate-300 backdrop-blur-md transition-all duration-300 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.25)]"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0d0b18]/90 px-4 py-2 text-xs font-medium text-slate-300 transition-all duration-300 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.25)]"
             >
               <Github className="h-3.5 w-3.5 text-purple-300 transition-transform group-hover:scale-110" />
               <span>GitHub</span>
@@ -128,7 +128,7 @@ export function GlimmerSections() {
               href="https://www.linkedin.com/in/muthubala-murugan-814049383"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs font-medium text-slate-300 backdrop-blur-md transition-all duration-300 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.25)]"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0d0b18]/90 px-4 py-2 text-xs font-medium text-slate-300 transition-all duration-300 hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(168,85,247,0.25)]"
             >
               <Linkedin className="h-3.5 w-3.5 text-purple-300 transition-transform group-hover:scale-110" />
               <span>LinkedIn</span>
