@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -14,9 +15,15 @@ import {
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
 import { FLAGS } from "@/lib/flags";
+import { api } from "@/lib/api";
 
 export default function ChooseDimensionPage() {
   const router = useRouter();
+
+  // Pre-warm backend (wakes Render free tier while user selects dimension)
+  useEffect(() => {
+    api.getHealth().catch(() => {});
+  }, []);
 
   const dimensions = [
     {

@@ -1,7 +1,20 @@
-const API_BASE_URL =
-  typeof window !== "undefined" && window.location.hostname
-    ? `http://${window.location.hostname}:8000`
-    : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000");
+const ENV_API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function resolveApiBaseUrl(): string {
+  if (
+    ENV_API_URL &&
+    !ENV_API_URL.includes("localhost") &&
+    !ENV_API_URL.includes("127.0.0.1")
+  ) {
+    return ENV_API_URL.replace(/\/$/, "");
+  }
+  if (typeof window !== "undefined" && window.location.hostname) {
+    return `http://${window.location.hostname}:8000`;
+  }
+  return ENV_API_URL || "http://localhost:8000";
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export interface ApiError {
   code: string;

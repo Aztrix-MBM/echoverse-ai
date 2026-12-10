@@ -34,17 +34,25 @@ export default function RealityPage() {
       }
     }
 
-    try {
-      const res = await api.createSession(payload);
-      if (res && res.session_id) {
-        router.push(`/chat?s=${res.session_id}`);
-      } else {
-        throw new Error("Missing session ID in response");
+    const attemptCreate = async (retriesLeft: number): Promise<void> => {
+      try {
+        const res = await api.createSession(payload);
+        if (res && res.session_id) {
+          router.push(`/chat?s=${res.session_id}`);
+        } else {
+          throw new Error("Missing session ID in response");
+        }
+      } catch (err) {
+        if (retriesLeft > 0) {
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          return attemptCreate(retriesLeft - 1);
+        }
+        console.error("Reality synthesis error:", err);
+        setHasError(true);
       }
-    } catch (err) {
-      console.error("Reality synthesis error:", err);
-      setHasError(true);
-    }
+    };
+
+    await attemptCreate(1);
   };
 
   useEffect(() => {

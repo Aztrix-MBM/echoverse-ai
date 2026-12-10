@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -18,11 +18,17 @@ import {
 } from "lucide-react";
 import GlimmerVale from "@/components/glimmer/GlimmerVale";
 import { GlimmerNav } from "@/components/landing/GlimmerNav";
+import { api } from "@/lib/api";
 
 function SetupTerminalContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dimension = searchParams.get("dimension") || "parallel";
+
+  // Pre-warm backend while user fills out the form
+  useEffect(() => {
+    api.getHealth().catch(() => {});
+  }, []);
 
   const getDimensionConfig = () => {
     if (dimension === "past") {
