@@ -9,33 +9,19 @@ interface BackgroundProps {
 export function Background({ children }: BackgroundProps) {
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-gradient-to-b from-[#1c1a3a] via-[#141228] to-[#0c0a1a] text-slate-100 selection:bg-purple-600/30 selection:text-white">
-      {/* Living Luminous Canvas with GPU Optimization */}
+      {/* GPU-Cached Luminous Cosmic Canvas (Pure Radial Gradients — Zero CSS filter:blur overhead) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden transform-gpu"
+        style={{
+          backgroundImage: [
+            "radial-gradient(ellipse 65% 48% at 50% 0%, rgba(139, 92, 246, 0.28) 0%, rgba(99, 102, 241, 0.14) 40%, transparent 72%)",
+            "radial-gradient(ellipse 75% 32% at 50% 0%, rgba(58, 63, 142, 0.28) 0%, rgba(98, 100, 154, 0.12) 45%, transparent 75%)",
+            "radial-gradient(circle at 8% 58%, rgba(245, 158, 11, 0.16) 0%, rgba(244, 63, 94, 0.08) 38%, transparent 65%)",
+            "radial-gradient(circle at 92% 65%, rgba(6, 182, 212, 0.16) 0%, rgba(20, 184, 166, 0.08) 38%, transparent 65%)",
+          ].join(", "),
+        }}
       >
-        {/* Core Violet & Periwinkle Sky Glow (Top Center) */}
-        <div
-          className="absolute -top-[15%] left-1/2 -translate-x-1/2 h-[550px] w-[700px] md:h-[750px] md:w-[1000px] rounded-full bg-gradient-to-b from-purple-500/30 via-indigo-500/20 to-transparent blur-[70px] md:blur-[120px] md:animate-nebula will-change-transform"
-        />
-
-        {/* Ambient Top Horizon Glow (Matches Glimmer Vale Sky) */}
-        <div
-          className="absolute top-0 left-0 right-0 h-[280px] md:h-[350px] bg-gradient-to-b from-[#3a3f8e]/25 via-[#62649a]/10 to-transparent blur-[50px] md:blur-[80px]"
-        />
-
-        {/* Amber Sunset Glow (Left Memory Rift) */}
-        <div
-          className="absolute top-[30%] -left-[10%] h-[450px] w-[450px] md:h-[600px] md:w-[600px] rounded-full bg-gradient-to-r from-amber-500/20 via-rose-500/10 to-transparent blur-[70px] md:blur-[120px] md:animate-nebula will-change-transform"
-          style={{ animationDelay: "-4s" }}
-        />
-
-        {/* Cyan Future Starlight (Right Horizon) */}
-        <div
-          className="absolute top-[40%] -right-[10%] h-[450px] w-[450px] md:h-[650px] md:w-[650px] rounded-full bg-gradient-to-l from-cyan-500/20 via-teal-500/10 to-transparent blur-[70px] md:blur-[120px] md:animate-nebula will-change-transform"
-          style={{ animationDelay: "-8s" }}
-        />
-
         {/* Subtle Perspective Grid */}
         <div
           className="absolute inset-0 opacity-[0.035]"
@@ -46,27 +32,26 @@ export function Background({ children }: BackgroundProps) {
           }}
         />
 
-        {/* Lightweight Pure CSS Twinkling Stars (Zero JS Thread Overhead) */}
+        {/* Crisp Static Pinpoint Stars (Zero repaint behind glassmorphism cards) */}
         <div className="absolute inset-0">
           {[
-            { top: "12%", left: "18%", size: 2, delay: "0s" },
-            { top: "28%", left: "74%", size: 3, delay: "1.5s" },
-            { top: "45%", left: "32%", size: 2, delay: "3s" },
-            { top: "62%", left: "85%", size: 2, delay: "0.8s" },
-            { top: "78%", left: "15%", size: 3, delay: "2.2s" },
-            { top: "85%", left: "55%", size: 1.5, delay: "4s" },
-            { top: "18%", left: "90%", size: 2.5, delay: "1.2s" },
+            { top: "12%", left: "18%", size: 2, opacity: 0.7 },
+            { top: "28%", left: "74%", size: 2.5, opacity: 0.85 },
+            { top: "45%", left: "32%", size: 2, opacity: 0.55 },
+            { top: "62%", left: "85%", size: 2, opacity: 0.65 },
+            { top: "78%", left: "15%", size: 2.5, opacity: 0.75 },
+            { top: "85%", left: "55%", size: 1.5, opacity: 0.5 },
+            { top: "18%", left: "90%", size: 2, opacity: 0.8 },
           ].map((star, idx) => (
             <div
               key={idx}
-              className="absolute rounded-full bg-white shadow-[0_0_8px_#ffffff] animate-pulse"
+              className="absolute rounded-full bg-white"
               style={{
                 top: star.top,
                 left: star.left,
                 width: `${star.size}px`,
                 height: `${star.size}px`,
-                animationDuration: "3.5s",
-                animationDelay: star.delay,
+                opacity: star.opacity,
               }}
             />
           ))}

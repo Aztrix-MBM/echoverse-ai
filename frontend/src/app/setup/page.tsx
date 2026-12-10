@@ -135,7 +135,7 @@ function SetupTerminalContent() {
         <motion.div
           initial={{ opacity: 0, x: -15 }}
           animate={{ opacity: 1, x: 0 }}
-          className="rounded-[32px] p-6 sm:p-10 lg:col-span-7 border border-white/20 bg-black/45 backdrop-blur-2xl shadow-2xl"
+          className="rounded-[32px] p-6 sm:p-10 lg:col-span-7 border border-white/20 bg-[#0d0b18]/80 backdrop-blur-md shadow-2xl"
         >
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 border border-white/15">
@@ -263,7 +263,7 @@ function SetupTerminalContent() {
         <motion.div
           initial={{ opacity: 0, x: 15 }}
           animate={{ opacity: 1, x: 0 }}
-          className="hidden lg:flex flex-col justify-between rounded-[32px] p-8 lg:col-span-5 border border-white/20 bg-black/45 backdrop-blur-2xl min-h-[560px] shadow-2xl relative overflow-hidden"
+          className="hidden lg:flex flex-col justify-between rounded-[32px] p-8 lg:col-span-5 border border-white/20 bg-[#0d0b18]/80 backdrop-blur-md min-h-[560px] shadow-2xl relative overflow-hidden"
         >
           {/* Top Status */}
           <div className="relative z-10">
