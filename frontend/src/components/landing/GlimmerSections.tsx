@@ -1,118 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Hourglass, Orbit, Compass, ArrowRight, ShieldCheck, GitBranch, HeartHandshake, Github, Linkedin, Globe, Code2 } from "lucide-react";
+import { ShieldCheck, HeartHandshake, Github, Linkedin, Globe, Code2 } from "lucide-react";
 import { FLAGS } from "@/lib/flags";
 
 export function GlimmerSections() {
-  const dimensions = [
-    {
-      id: "past",
-      title: "Past Dimension",
-      subtitle: "Memory Retrospection",
-      description:
-        "Step back into pivotal crossroads. Speak with the younger self who stood at that turning point and see how far you've traveled.",
-      prompt: "“What if I had taken that leap when I was 19?”",
-      accent: "text-amber-400",
-      border: "border-amber-500/20 hover:border-amber-500/40",
-      glow: "hover:shadow-[0_0_30px_rgba(245,158,11,0.15)]",
-      icon: Hourglass,
-      href: "/setup?dimension=past",
-    },
-    {
-      id: "parallel",
-      title: "Parallel Dimension",
-      subtitle: "Unlived Trajectories",
-      description:
-        "Cross into the reality where life took a completely different path. Converse with the person sculpted by that alternate decision.",
-      prompt: "“What if I chose creative design instead of corporate engineering?”",
-      accent: "text-purple-300",
-      border: "border-purple-500/25 hover:border-purple-500/50",
-      glow: "hover:shadow-[0_0_30px_rgba(139,92,246,0.2)]",
-      icon: Orbit,
-      href: "/setup?dimension=parallel",
-    },
-    {
-      id: "future",
-      title: "Future Dimension",
-      subtitle: "Horizon Projections",
-      description:
-        "Connect with a projected version of you a decade ahead. Receive grounded perspectives from someone who walked through the unknown.",
-      prompt: "“How does life feel once I build the stability I've been striving for?”",
-      accent: "text-cyan-400",
-      border: "border-cyan-500/20 hover:border-cyan-500/40",
-      glow: "hover:shadow-[0_0_30px_rgba(6,182,212,0.15)]",
-      icon: Compass,
-      href: "/setup?dimension=future",
-    },
-  ];
-
   return (
     <div className="relative z-10 w-full bg-gradient-to-b from-transparent via-[#07060c]/90 to-[#05040a] px-4 sm:px-6 pt-20 pb-16">
       <div className="mx-auto max-w-6xl">
-        {/* ── Section: Dimensions ── */}
-        <section id="dimensions" className="pt-12 pb-24">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-purple-300/80">
-              Three Portals of Perception
-            </span>
-            <h2 className="font-display mt-3 text-3xl sm:text-5xl font-light tracking-wide text-white">
-              Choose Your Reality Vector
-            </h2>
-            <p className="mt-4 text-xs sm:text-sm text-slate-300/80 leading-relaxed font-light">
-              Every fork in your life path holds a living conversation. Select the resonance you wish to calibrate.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {dimensions.map((dim) => {
-              const Icon = dim.icon;
-              return (
-                <Link
-                  key={dim.id}
-                  href={dim.href}
-                  className={`group relative flex flex-col justify-between rounded-3xl border bg-white/[0.03] backdrop-blur-xl p-7 transition-all duration-300 hover:-translate-y-1 ${dim.border} ${dim.glow}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-                        <Icon className={`h-5 w-5 ${dim.accent}`} />
-                      </div>
-                      <span className="text-[10px] font-medium tracking-[0.2em] uppercase text-slate-400">
-                        {dim.subtitle}
-                      </span>
-                    </div>
-
-                    <h3 className="font-display mt-6 text-xl sm:text-2xl font-normal text-white">
-                      {dim.title}
-                    </h3>
-
-                    <p className="mt-3 text-xs leading-relaxed text-slate-300/80 font-light">
-                      {dim.description}
-                    </p>
-
-                    <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
-                        Example Premise
-                      </span>
-                      <p className="mt-1 text-xs italic text-slate-200">
-                        {dim.prompt}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-8 flex items-center justify-between pt-4 border-t border-white/10 text-xs font-medium tracking-wider uppercase text-white/90">
-                    <span>Calibrate Persona</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
         {/* ── Section: How It Works ── */}
-        <section id="journey" className="py-20 border-t border-white/10">
+        <section id="journey" className="pt-12 pb-20">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-purple-300/80">
               The Experience

@@ -52,7 +52,7 @@ export function GlimmerHero() {
           </Link>
 
           <Link
-            href="#dimensions"
+            href="/choose"
             className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium tracking-[0.16em] uppercase text-white/70 transition-colors hover:text-white"
             style={{ textShadow: "0 0 20px rgba(0,0,0,0.9)" }}
           >
@@ -84,7 +84,7 @@ export function GlimmerHero() {
         </div>
 
         <a
-          href="#dimensions"
+          href="#journey"
           aria-label="Scroll to exploration sections"
           className="text-white/40 hover:text-white/80 transition-colors duration-300"
         >

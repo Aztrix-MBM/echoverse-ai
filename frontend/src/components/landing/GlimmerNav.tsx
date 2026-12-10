@@ -21,7 +21,7 @@ export function GlimmerNav() {
         {/* Minimal Navigation */}
         <nav className="flex items-center gap-4 sm:gap-7">
           <Link
-            href="#dimensions"
+            href="/choose"
             className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-white"
             style={{ textShadow: "0 0 12px rgba(0,0,0,0.8)" }}
           >
