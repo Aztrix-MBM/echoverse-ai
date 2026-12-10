@@ -27,48 +27,41 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-html,
-body {
+html {
   background-color: var(--bg-primary);
-  background-image: 
-    radial-gradient(ellipse 80% 60% at 50% -20%, rgba(139, 92, 246, 0.22), transparent 70%),
-    radial-gradient(circle at 100% 50%, rgba(6, 182, 212, 0.12), transparent 50%),
-    radial-gradient(circle at 0% 70%, rgba(245, 158, 11, 0.10), transparent 50%),
-    linear-gradient(180deg, #07060c 0%, #0c0a15 50%, #06050a 100%);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  min-height: 100dvh;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
-  selection-background-color: #8b5cf6;
-  selection-color: #ffffff;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
 }
 
 .font-display {
   font-family: var(--font-serif);
 }
 
-/* Glassmorphism 2.0 with Luminous Edge Lighting */
+/* Glassmorphism 2.0 with Luminous Edge Lighting (Zero backdrop-filter scroll lag) */
 .glass-panel {
-  background: rgba(15, 13, 26, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(16, 13, 28, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow: 
-    0 20px 50px -10px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    0 10px 30px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, background-color 0.2s ease;
 }
 .glass-panel-hover:hover {
-  background: rgba(23, 20, 39, 0.80);
+  background: rgba(23, 20, 39, 0.95);
   border-color: rgba(139, 92, 246, 0.35);
-  box-shadow: 
-    0 25px 60px -15px rgba(139, 92, 246, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transform: translateY(-4px);
 }
 

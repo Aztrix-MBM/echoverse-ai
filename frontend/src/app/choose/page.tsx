@@ -108,7 +108,7 @@ export default function ChooseDimensionPage() {
                   router.push(dim.href);
                 }
               }}
-              className={`glass-panel group relative flex flex-col justify-between rounded-[36px] p-6 sm:p-8 transition-transform transition-colors duration-200 will-change-transform ${dim.glowBorder}`}
+              className={`glass-panel group relative flex flex-col justify-between rounded-[36px] p-6 sm:p-8 transition-transform transition-colors duration-200 ${dim.glowBorder}`}
             >
               <div>
                 {/* Top Badge & Icon */}

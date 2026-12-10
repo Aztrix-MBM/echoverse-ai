@@ -22,8 +22,8 @@ export function Navbar() {
       <div className="glass-panel mx-auto flex items-center justify-between rounded-full px-5 sm:px-7 py-3 transition-all duration-300">
         {/* Brand Logo & Aura */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)] transition-transform duration-300 group-hover:scale-110">
-            <Orbit className="h-4 w-4 animate-spin-slow" />
+          <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-500 text-white shadow-[0_0_12px_rgba(139,92,246,0.45)] transition-transform duration-200 group-hover:scale-105">
+            <Orbit className="h-4 w-4" />
           </div>
           <div className="flex flex-col">
             <span className="font-display text-lg font-bold tracking-tight gradient-text-cosmic">

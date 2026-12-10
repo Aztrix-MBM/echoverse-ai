@@ -6,7 +6,7 @@ import { FLAGS } from "@/lib/flags";
 
 export function GlimmerSections() {
   return (
-    <div className="relative z-10 w-full bg-gradient-to-b from-transparent via-[#07060c] to-[#05040a] px-4 sm:px-6 pt-20 pb-16">
+    <div className="relative z-10 w-full bg-[#07060c] bg-gradient-to-b from-[#07060c] to-[#05040a] px-4 sm:px-6 pt-16 pb-16">
       <div className="mx-auto max-w-6xl">
         {/* ── Section: How It Works ── */}
         <section id="journey" className="pt-12 pb-20">

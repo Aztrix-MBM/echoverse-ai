@@ -22,7 +22,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-[100dvh] antialiased selection:bg-[#745df0]/20 selection:text-[#1e1927]">
+      <body className="min-h-screen antialiased selection:bg-[#745df0]/20 selection:text-[#1e1927]">
         {children}
       </body>
     </html>
