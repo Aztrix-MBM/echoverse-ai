@@ -28,32 +28,41 @@ export default function ChooseDimensionPage() {
   const dimensions = [
     {
       id: "past",
+      index: "01",
       title: "Past",
       badge: FLAGS.ENABLE_PAST_FUTURE ? "Memory Echoes" : "Coming soon",
-      description: "Revisit your journey, re-examine past forks in the road, and understand how far you've come.",
-      icon: <Hourglass className="h-6 w-6 text-amber-400" />,
-      themeColor: "#f59e0b",
-      glowBorder: FLAGS.ENABLE_PAST_FUTURE
-        ? "hover:border-amber-500/50 hover:shadow-[0_0_35px_rgba(245,158,11,0.3)] cursor-pointer"
-        : "opacity-60 cursor-not-allowed border-white/5",
-      badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-      btnClass: FLAGS.ENABLE_PAST_FUTURE
-        ? "bg-amber-500 text-black hover:bg-amber-400"
-        : "bg-white/5 border border-white/10 text-slate-500",
+      description:
+        "Revisit your journey, re-examine pivotal forks in the road, and talk to the younger you who stood there.",
+      example: "“What if I had taken that creative risk at 19?”",
+      icon: Hourglass,
+      iconColor: "text-amber-300",
+      iconBox: "border-amber-400/25 bg-amber-500/10",
+      frameGradient: "from-amber-400/25 via-white/[0.07] to-white/[0.02]",
+      spotlight: "radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.14), transparent 55%)",
+      badgeStyle: "border-amber-400/25 bg-amber-500/10 text-amber-300",
+      ctaStyle: FLAGS.ENABLE_PAST_FUTURE
+        ? "border-amber-400/25 bg-amber-500/15 text-amber-100 group-hover:bg-amber-500 group-hover:text-black"
+        : "border-white/10 bg-white/[0.03] text-slate-500",
       tags: ["Early Decisions", "First Pivots", "Lessons Learned"],
       href: "/setup?dimension=past",
       isAvailable: FLAGS.ENABLE_PAST_FUTURE,
     },
     {
       id: "parallel",
+      index: "02",
       title: "Parallel",
-      badge: "Primary Trajectory · MVP",
-      description: "Explore the reality where you chose the other direction. Speak with the you who lived that alternative life.",
-      icon: <Orbit className="h-6 w-6 text-purple-400" />,
-      themeColor: "#8b5cf6",
-      glowBorder: "hover:border-purple-500/60 hover:shadow-[0_0_45px_rgba(139,92,246,0.4)] border-purple-500/40 shadow-[0_0_25px_rgba(139,92,246,0.2)] md:-translate-y-3 cursor-pointer",
-      badgeColor: "bg-purple-500/15 text-purple-300 border-purple-500/40",
-      btnClass: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:brightness-110 shadow-lg shadow-purple-600/30",
+      badge: "Primary · Active",
+      description:
+        "Explore the reality where you chose the other direction. Speak with the version of you who lived that alternate life.",
+      example: "“What if I pursued design & filmmaking full-time?”",
+      icon: Orbit,
+      iconColor: "text-violet-300",
+      iconBox: "border-violet-400/35 bg-violet-500/15",
+      frameGradient: "from-violet-400/45 via-indigo-400/20 to-white/[0.03]",
+      spotlight: "radial-gradient(circle at 85% 12%, rgba(139, 92, 246, 0.22), transparent 60%)",
+      badgeStyle: "border-violet-400/35 bg-violet-500/15 text-violet-200",
+      ctaStyle:
+        "border-violet-400/40 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-[0_8px_24px_-6px_rgba(139,92,246,0.5)] group-hover:brightness-110",
       tags: ["Alternate Careers", "Unlived Passions", "Pivotal Choices"],
       href: "/setup?dimension=parallel",
       isHero: true,
@@ -61,19 +70,22 @@ export default function ChooseDimensionPage() {
     },
     {
       id: "future",
+      index: "03",
       title: "Future",
-      badge: FLAGS.ENABLE_PAST_FUTURE ? "Horizon Projection" : "Coming soon",
-      description: "Meet a prospective version of you from a decade ahead. Gain grounding perspectives on where your current choices lead.",
-      icon: <Compass className="h-6 w-6 text-cyan-400" />,
-      themeColor: "#06b6d4",
-      glowBorder: FLAGS.ENABLE_PAST_FUTURE
-        ? "hover:border-cyan-500/50 hover:shadow-[0_0_35px_rgba(6,182,212,0.3)] cursor-pointer"
-        : "opacity-60 cursor-not-allowed border-white/5",
-      badgeColor: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
-      btnClass: FLAGS.ENABLE_PAST_FUTURE
-        ? "bg-cyan-500 text-black hover:bg-cyan-400"
-        : "bg-white/5 border border-white/10 text-slate-500",
-      tags: ["Long-term Vision", "Compounding Gains", "Foresight Perspectives"],
+      badge: FLAGS.ENABLE_PAST_FUTURE ? "Horizon +10Y" : "Coming soon",
+      description:
+        "Meet a prospective version of you from a decade ahead. Gain grounded perspective on where your choices lead.",
+      example: "“How does life look once I build the path I'm aiming for?”",
+      icon: Compass,
+      iconColor: "text-cyan-300",
+      iconBox: "border-cyan-400/25 bg-cyan-500/10",
+      frameGradient: "from-cyan-400/25 via-white/[0.07] to-white/[0.02]",
+      spotlight: "radial-gradient(circle at 85% 12%, rgba(6, 182, 212, 0.14), transparent 55%)",
+      badgeStyle: "border-cyan-400/25 bg-cyan-500/10 text-cyan-300",
+      ctaStyle: FLAGS.ENABLE_PAST_FUTURE
+        ? "border-cyan-400/25 bg-cyan-500/15 text-cyan-100 group-hover:bg-cyan-400 group-hover:text-black"
+        : "border-white/10 bg-white/[0.03] text-slate-500",
+      tags: ["Long-term Vision", "Compounding Gains", "Foresight"],
       href: "/setup?dimension=future",
       isAvailable: FLAGS.ENABLE_PAST_FUTURE,
     },
@@ -83,103 +95,139 @@ export default function ChooseDimensionPage() {
     <Background>
       <Navbar />
 
-      <main className="relative mx-auto flex w-full max-w-6xl flex-col items-center justify-center pt-28 pb-16 px-4">
+      <main className="relative mx-auto flex w-full max-w-6xl flex-col items-center justify-center pt-24 sm:pt-28 pb-16 px-4 sm:px-6">
         {/* Top Header */}
-        <div className="w-full max-w-4xl text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all mb-6"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Gateway</span>
-          </Link>
+        <div className="w-full max-w-3xl text-center">
+          <div className="mb-5 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Gateway</span>
+            </Link>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+            <span className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              3 Corridors Active
+            </span>
+          </div>
+
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white">
             Choose Your Dimension
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
-            Which version of yourself would you like to converse with today?
+          <p className="mt-3 text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+            Select the temporal corridor you want to calibrate. Every dimension opens a focused, private dialogue with another version of you.
           </p>
         </div>
 
-        {/* 3 Dimensional Rift Cards */}
-        <div className="mt-12 grid w-full grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
-          {dimensions.map((dim, idx) => (
-            <motion.div
-              key={dim.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: idx * 0.15 }}
-              onClick={() => {
-                if (dim.isAvailable) {
-                  router.push(dim.href);
-                }
-              }}
-              className={`glass-panel group relative flex flex-col justify-between rounded-[36px] p-6 sm:p-8 transition-transform transition-colors duration-200 ${dim.glowBorder}`}
-            >
-              <div>
-                {/* Top Badge & Icon */}
-                <div className="flex items-center justify-between">
-                  <span className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${dim.badgeColor}`}>
-                    {dim.badge}
-                  </span>
+        {/* 3 Spatial Bento Dimension Cards */}
+        <div className="mt-10 sm:mt-12 grid w-full grid-cols-1 gap-5 md:grid-cols-3 items-stretch">
+          {dimensions.map((dim, idx) => {
+            const Icon = dim.icon;
+            return (
+              <motion.div
+                key={dim.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                onClick={() => {
+                  if (dim.isAvailable) {
+                    router.push(dim.href);
+                  }
+                }}
+                className={`group rounded-3xl p-[1px] bg-gradient-to-b ${dim.frameGradient} transition-transform duration-200 ${
+                  dim.isAvailable
+                    ? "cursor-pointer hover:-translate-y-1"
+                    : "opacity-60 cursor-not-allowed"
+                } ${dim.isHero ? "md:-translate-y-2" : ""}`}
+              >
+                <div
+                  className="relative flex h-full flex-col justify-between rounded-[23px] bg-[#0b0914]/95 p-6 sm:p-7 overflow-hidden"
+                  style={{ backgroundImage: dim.spotlight }}
+                >
+                  <div>
+                    {/* Index + Badge + Icon */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-mono text-slate-500">
+                          {dim.index}
+                        </span>
+                        <span
+                          className={`rounded-lg border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${dim.badgeStyle}`}
+                        >
+                          {dim.badge}
+                        </span>
+                      </div>
 
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 shadow-inner group-hover:scale-105 transition-transform">
-                    {dim.icon}
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${dim.iconBox} transition-transform duration-200 group-hover:scale-105`}
+                      >
+                        <Icon className={`h-5 w-5 ${dim.iconColor}`} />
+                      </div>
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="font-display mt-6 text-2xl sm:text-3xl font-semibold text-white tracking-tight flex items-center justify-between">
+                      <span>{dim.title}</span>
+                      {!dim.isAvailable && <Lock className="h-4 w-4 text-slate-500" />}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-slate-400">
+                      {dim.description}
+                    </p>
+
+                    {/* Example Premise Block */}
+                    <div className="mt-5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
+                        Sample Premise
+                      </span>
+                      <p className="mt-1 text-xs italic text-slate-200/90 leading-relaxed">
+                        {dim.example}
+                      </p>
+                    </div>
+
+                    {/* Hairline Tags */}
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {dim.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5 text-[10px] font-medium text-slate-400"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bottom Sleek CTA */}
+                  <div className="mt-6 pt-4 border-t border-white/[0.07]">
+                    <div
+                      className={`flex w-full items-center justify-between rounded-xl border py-2.5 px-4 text-xs font-semibold transition-all duration-200 ${dim.ctaStyle}`}
+                    >
+                      <span>
+                        {dim.isAvailable
+                          ? `Calibrate ${dim.title}`
+                          : "Coming soon"}
+                      </span>
+                      {dim.isAvailable ? (
+                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                      ) : (
+                        <span className="text-[10px] text-slate-500 font-mono">Phase 2</span>
+                      )}
+                    </div>
                   </div>
                 </div>
-
-                {/* Title */}
-                <h3 className="font-display mt-6 text-2xl sm:text-3xl font-bold text-white group-hover:text-purple-300 transition-colors flex items-center justify-between">
-                  <span>{dim.title}</span>
-                  {!dim.isAvailable && <Lock className="h-4 w-4 text-slate-500" />}
-                </h3>
-
-                {/* Description */}
-                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-400">
-                  {dim.description}
-                </p>
-
-                {/* Tags */}
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {dim.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] text-slate-300"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom CTA Button */}
-              <div className="mt-8 pt-4 border-t border-white/10">
-                <div
-                  className={`flex w-full items-center justify-between rounded-full py-2.5 px-4 text-xs font-semibold shadow-md transition-all ${dim.btnClass}`}
-                >
-                  <span>
-                    {dim.isAvailable
-                      ? `Calibrate ${dim.title} Reality`
-                      : "Coming soon"}
-                  </span>
-                  {dim.isAvailable ? (
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  ) : (
-                    <span className="text-[10px] text-slate-500 font-mono">Phase 2</span>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
 
-        {/* Bottom Context Guidance */}
-        <div className="mt-14 max-w-lg text-center">
-          <p className="text-xs text-slate-500">
-            All 3 dimensional corridors are active: reflect with your younger self, explore an alternate life, or converse with your future horizon.
-          </p>
-        </div>
+        {/* Minimal Footer Hint */}
+        <p className="mt-10 text-center text-[11px] font-mono text-slate-500 max-w-md">
+          ANONYMOUS · EPHEMERAL SANDBOX · NO SIGN-UP REQUIRED
+        </p>
       </main>
     </Background>
   );

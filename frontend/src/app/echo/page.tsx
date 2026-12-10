@@ -27,14 +27,17 @@ function EchoContent() {
   const [error, setError] = useState<ApiError | null>(null);
   const [downloaded, setDownloaded] = useState(false);
 
+  const activeSessionId =
+    searchParams.get("s") ||
+    searchParams.get("session_id") ||
+    (typeof window !== "undefined" ? localStorage.getItem("echoverse_session_id") : null);
+  const chatHref = activeSessionId ? `/chat?s=${activeSessionId}` : "/choose";
+
   const loadEcho = useCallback(async () => {
     setLoading(true);
     setError(null);
 
-    const sessionId =
-      searchParams.get("s") ||
-      searchParams.get("session_id") ||
-      (typeof window !== "undefined" ? localStorage.getItem("echoverse_session_id") : null);
+    const sessionId = activeSessionId;
 
     if (!sessionId) {
       setError({
@@ -58,7 +61,7 @@ function EchoContent() {
     } finally {
       setLoading(false);
     }
-  }, [searchParams]);
+  }, [activeSessionId]);
 
   useEffect(() => {
     loadEcho();
@@ -120,8 +123,8 @@ function EchoContent() {
         {/* Top Header Navigation */}
         <div className="w-full flex items-center justify-between pb-6">
           <Link
-            href="/chat"
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all"
+            href={chatHref}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
           >
             ← Return to Conversation
           </Link>
@@ -206,8 +209,8 @@ function EchoContent() {
                   {error.message || "Have a short conversation first, then your Echo can reflect it."}
                 </p>
                 <Link
-                  href="/chat"
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-2.5 text-xs font-semibold text-white shadow-lg hover:brightness-110 transition-all"
+                  href={chatHref}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-2.5 text-xs font-semibold text-white shadow-lg hover:brightness-110 transition-all"
                 >
                   Continue Conversation
                 </Link>
@@ -368,8 +371,8 @@ function EchoContent() {
               </button>
 
               <Link
-                href="/chat"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all hover:scale-105 active:scale-95"
+                href={chatHref}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-7 py-3 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
               >
                 <MessageSquare className="h-4 w-4" />
                 <span>Continue Conversation</span>
