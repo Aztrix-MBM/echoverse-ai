@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldCheck, HeartHandshake, Github, Linkedin, Globe, Code2 } from "lucide-react";
+import { ShieldCheck, HeartHandshake, Github, Linkedin, Globe } from "lucide-react";
 import { FLAGS } from "@/lib/flags";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function GlimmerSections() {
   return (
@@ -86,9 +87,7 @@ export function GlimmerSections() {
         {/* ── Section: Creator / Architect ── */}
         <section className="pt-10 pb-12 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4 text-center md:text-left">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/10 text-purple-300 shadow-[0_0_25px_rgba(168,85,247,0.25)]">
-              <Code2 className="h-5 w-5" />
-            </div>
+            <BrandLogo size="lg" />
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-purple-300/80 block">
                 Architect & Developer
@@ -138,9 +137,10 @@ export function GlimmerSections() {
 
         {/* ── Footer ── */}
         <footer className="pt-8 pb-10 border-t border-white/5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-light">
-          <div>
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size="xs" />
             <span className="font-display tracking-[0.2em] uppercase text-white/90">ECHOVERSE</span>
-            <span className="ml-3 text-slate-500">© 2026 AZTRIX. Every choice creates an echo.</span>
+            <span className="ml-1 text-slate-500">© 2026 AZTRIX. Every choice creates an echo.</span>
           </div>
 
           <div className="flex items-center gap-6 text-slate-400">

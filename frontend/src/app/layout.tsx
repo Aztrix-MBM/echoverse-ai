@@ -5,6 +5,11 @@ export const metadata: Metadata = {
   title: "EchoVerse — Every Choice Creates an Echo",
   description:
     "Explore different versions of you. Revisit. Rethink. Redefine.",
+  icons: {
+    icon: "/assets/echoverse-logo.jpg",
+    shortcut: "/assets/echoverse-logo.jpg",
+    apple: "/assets/echoverse-logo.jpg",
+  },
 };
 
 export default function RootLayout({

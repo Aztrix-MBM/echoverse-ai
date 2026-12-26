@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function GlimmerHero() {
   return (
@@ -17,6 +18,12 @@ export function GlimmerHero() {
         transition={{ duration: 1.2, delay: 0.35 }}
         className="pointer-events-auto flex flex-col items-center text-center max-w-4xl px-4 my-auto"
       >
+        <BrandLogo
+          size="hero"
+          priority
+          className="mb-6 border-amber-200/45 shadow-[0_0_45px_rgba(168,85,247,0.45)]"
+        />
+
         <h1
           className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-light tracking-[0.06em] text-white leading-[1.05]"
           style={{

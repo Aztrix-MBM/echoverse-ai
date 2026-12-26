@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Orbit, Sparkles, Menu, X, ArrowRight } from "lucide-react";
+import { Sparkles, Menu, X, ArrowRight } from "lucide-react";
 import { FLAGS } from "@/lib/flags";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -22,9 +23,11 @@ export function Navbar() {
       <div className="mx-auto flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0b0914]/95 px-4 sm:px-6 py-2.5 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.08)]">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-violet-400/30 bg-gradient-to-tr from-violet-600/30 to-indigo-500/20 text-violet-200 transition-transform duration-200 group-hover:scale-105">
-            <Orbit className="h-4 w-4" />
-          </div>
+          <BrandLogo
+            size="sm"
+            priority
+            className="transition-transform duration-200 group-hover:scale-105"
+          />
           <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-white">
             Echo<span className="text-violet-300">Verse</span>
           </span>

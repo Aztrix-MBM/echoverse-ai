@@ -10,7 +10,6 @@ import {
   User,
   Settings,
   Plus,
-  Orbit,
   Hourglass,
   ArrowRight,
   TrendingUp,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { Navbar } from "@/components/Navbar";
+import { BrandLogo } from "@/components/BrandLogo";
 import { FLAGS } from "@/lib/flags";
 
 export default function DashboardPage() {
@@ -100,9 +100,7 @@ export default function DashboardPage() {
             <div>
               {/* App Brand Header */}
               <div className="flex items-center gap-2.5 px-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.5)]">
-                  <Orbit className="h-4 w-4" />
-                </div>
+                <BrandLogo size="sm" />
                 <span className="font-display text-sm font-bold text-white">
                   EchoVerse
                 </span>
